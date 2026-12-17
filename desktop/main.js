@@ -16,7 +16,7 @@
   - see-through mode is opt-in with Ctrl+Shift+T, and it is remembered
 */
 
-const { app, BrowserWindow, globalShortcut, session, screen, desktopCapturer, protocol, net } = require('electron');
+const { app, BrowserWindow, globalShortcut, session, screen, desktopCapturer, protocol, net, ipcMain } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs/promises');
 
@@ -28,8 +28,30 @@ protocol.registerSchemesAsPrivileged([
   { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }
 ]);
 
+
+/* The preload is written from this file at startup, so the package stays one
+   main file plus the bundled app. It only exposes minimise, close and the
+   screen-share protection switch. */
+const PRELOAD_SOURCE = "'use strict';\n\n/* Only these three things cross from the page into the window. Nothing else. */\nconst { contextBridge, ipcRenderer } = require('electron');\n\ncontextBridge.exposeInMainWorld('tpDesktop', {\n  minimize: () => ipcRenderer.send('tp:minimize'),\n  close: () => ipcRenderer.send('tp:close'),\n  setProtection: (on) => ipcRenderer.invoke('tp:protection', !!on),\n  getProtection: () => ipcRenderer.invoke('tp:protection', null),\n  onProtection: (cb) => ipcRenderer.on('tp:protection-changed', (event, value) => cb(value))\n});\n";
+
+let cachedPreload = '';
+function preloadPath() {
+  if (cachedPreload) return cachedPreload;
+  const dir = app.getPath('userData');
+  const file = path.join(dir, 'preload.js');
+  try {
+    require('node:fs').mkdirSync(dir, { recursive: true });
+    require('node:fs').writeFileSync(file, PRELOAD_SOURCE, 'utf8');
+    cachedPreload = file;
+  } catch (e) {
+    cachedPreload = '';
+  }
+  return cachedPreload;
+}
+
 let win = null;
 let transparentMode = false;
+let protectOn = true;
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -94,13 +116,14 @@ async function loadPrefs() {
   try {
     const raw = JSON.parse(await fs.readFile(PREFS, 'utf8'));
     transparentMode = !!raw.transparent;
+    protectOn = raw.protect !== false;
   } catch (e) {
     transparentMode = false;
   }
 }
 
 async function savePrefs() {
-  try { await fs.writeFile(PREFS, JSON.stringify({ transparent: transparentMode })); } catch (e) {}
+  try { await fs.writeFile(PREFS, JSON.stringify({ transparent: transparentMode, protect: protectOn })); } catch (e) {}
 }
 
 function createWindow() {
@@ -125,6 +148,7 @@ function createWindow() {
     focusable: true,
     title: 'Teleprompter',
     webPreferences: {
+      preload: preloadPath(),
       contextIsolation: true,
       nodeIntegration: false,
       backgroundThrottling: false,
@@ -208,6 +232,16 @@ app.setAppUserModelId('com.teleprompter.overlay');
 app.whenReady().then(async () => {
   await loadPrefs();
 
+  ipcMain.on('tp:minimize', () => { if (win && !win.isDestroyed()) win.minimize(); });
+  ipcMain.on('tp:close', () => { if (win && !win.isDestroyed()) win.close(); });
+  ipcMain.handle('tp:protection', async (event, on) => {
+    if (on === null || on === undefined) return protectOn;
+    protectOn = !!on;
+    if (win && !win.isDestroyed()) win.setContentProtection(protectOn);
+    await savePrefs();
+    return protectOn;
+  });
+
   protocol.handle('app', (request) => {
     const url = new URL(request.url);
     if (url.pathname.startsWith('/api/')) return proxyInterview(request);
@@ -246,6 +280,12 @@ app.whenReady().then(async () => {
     if (win && !win.isDestroyed()) win.hide();
   });
   bind('CommandOrControl+Shift+T', () => { toggleTransparent(); });
+  bind('CommandOrControl+Shift+P', async () => {
+    protectOn = !protectOn;
+    if (win && !win.isDestroyed()) win.setContentProtection(protectOn);
+    await savePrefs();
+    if (win && !win.isDestroyed()) win.webContents.send('tp:protection-changed', protectOn);
+  });
   bind('CommandOrControl+Shift+Q', () => app.quit());
 
   app.on('activate', () => {
