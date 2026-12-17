@@ -10,6 +10,8 @@
 <meta name="description" content="Teleprompter with voice-paced scrolling, Arabic right-to-left support and mirror mode.">
 <title>Teleprompter</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0d10'/%3E%3Crect x='12' y='18' width='40' height='6' rx='3' fill='%234c8dff'/%3E%3Crect x='12' y='30' width='28' height='6' rx='3' fill='%23e8ecf3'/%3E%3Crect x='12' y='42' width='34' height='6' rx='3' fill='%2355606f'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="tp-icon-192.png">
 <style>
 :root{
   --bg:#0b0d10; --panel:#12161d; --panel2:#171c25; --line:#242b36; --text:#e8ecf3; --dim:#9aa6b8;
@@ -212,6 +214,7 @@ body[dir=rtl] #textBody{letter-spacing:0}
         <div class="card">
           <input id="titleInput" class="titleInput" placeholder="Script title" autocomplete="off" spellcheck="false">
           <textarea id="scriptInput" placeholder="Paste or type your script here. Start a line with # to make a cue point you can jump to." spellcheck="false"></textarea>
+          <div class="hint hidden" id="netNote" style="margin-top:8px"></div>
           <div class="metaRow">
             <span><b id="wordCount">0</b> <span data-i18n="words">words</span></span>
             <span id="estTime">~0:00</span>
@@ -1646,7 +1649,11 @@ function probeInterview() {
         if (hint) hint.textContent = 'Interview mode is not configured yet: the server has no key.';
       }
     });
-  }).catch(function () { card.classList.add('hidden'); });
+  }).catch(function () {
+    card.classList.remove('hidden');
+    const hint = $('interviewHint');
+    if (hint) hint.textContent = 'Interview mode needs a connection. The teleprompter itself works offline.';
+  });
 }
 
 /* ================= init ================= */
@@ -1676,6 +1683,23 @@ function init() {
     const hint = $('savedHint');
     hint.textContent = 'Voice mode needs Chrome, Edge or Safari with speech recognition.';
   }
+}
+
+function updateNet() {
+  const n = $('netNote');
+  if (!n) return;
+  const off = navigator.onLine === false;
+  n.classList.toggle('hidden', !off);
+  n.textContent = 'Offline. Saved scripts, every scroll mode and mirror still work. Only the AI interview needs a connection.';
+}
+on(window, 'online', updateNet);
+on(window, 'offline', updateNet);
+updateNet();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  });
 }
 
 init();
