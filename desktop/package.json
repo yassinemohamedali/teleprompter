@@ -1,0 +1,30 @@
+{
+  "name": "teleprompter-desktop",
+  "productName": "Teleprompter",
+  "version": "1.0.0",
+  "description": "Interview copilot overlay for Windows",
+  "main": "main.js",
+  "author": "Yassine Mohamed Ali",
+  "license": "UNLICENSED",
+  "private": true,
+  "devDependencies": {
+    "electron": "^45.8.1",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.teleprompter.overlay",
+    "productName": "Teleprompter",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "package.json", "assets/**"],
+    "win": {
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "icon": "assets/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "Teleprompter-Setup-${version}.${ext}"
+    }
+  }
+}
