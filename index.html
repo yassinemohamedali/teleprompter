@@ -232,11 +232,37 @@ body[dir=rtl] #textBody{letter-spacing:0}
     box-shadow:0 8px 26px rgba(0,0,0,.45); cursor:pointer; }
   #updateBar.hidden { display:none; }
   #buildStamp { font-size:12px; color:#7f8ea6; margin-top:10px; }
+
+  /* in-app browser panel */
+  #inappPanel { position:fixed; inset:0; z-index:10000; display:flex; align-items:center; justify-content:center;
+    background:rgba(6,9,14,.92); backdrop-filter:blur(14px); padding:22px; }
+  #inappPanel.hidden { display:none; }
+  #inappPanel .inappCard { max-width:520px; width:100%; background:rgba(22,28,40,.96); border:1px solid rgba(120,150,200,.35);
+    border-radius:18px; padding:22px; box-shadow:0 24px 60px rgba(0,0,0,.6); }
+  #inappPanel h2 { margin:0 0 10px; font-size:19px; color:#eaf1ff; }
+  #inappPanel p { margin:0 0 14px; font-size:14px; line-height:1.5; color:#b9c6da; }
+  #inappUrl { width:100%; box-sizing:border-box; padding:10px 12px; border-radius:10px; border:1px solid rgba(120,150,200,.35);
+    background:rgba(10,14,22,.9); color:#eaf1ff; font-size:13px; margin-bottom:14px; }
+  .micWhy { font-size:12.5px; color:#c8d4e6; margin-top:6px; line-height:1.45; }
+  .micWhy.hidden { display:none; }
+  .micPerm { font-size:12px; color:#8fa2bd; }
 </style>
 </head>
 <body dir="ltr">
 
 <!-- ===================== EDITOR ===================== -->
+<div id="inappPanel" class="hidden">
+  <div class="inappCard">
+    <h2 id="inappTitle">Open this in Safari or Chrome</h2>
+    <p id="inappBody">The browser inside this app cannot use the microphone, so voice pacing will not work here.</p>
+    <input id="inappUrl" readonly aria-label="Page address">
+    <div class="btnRow">
+      <button class="btn primary" id="inappCopy">Copy link</button>
+      <button class="btn ghost" id="inappSkip">Continue without the microphone</button>
+    </div>
+  </div>
+</div>
+
 <div id="editorView" class="view">
   <div class="topbar">
     <div class="brand">
@@ -267,8 +293,11 @@ body[dir=rtl] #textBody{letter-spacing:0}
           </div>
           <div class="micRow">
             <button class="btn primary micBtn" data-mic><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"/><path d="M5 11v1a7 7 0 0 0 14 0v-1"/><path d="M12 19v2"/></svg><span data-mic-label data-i18n="micBtn">Let it hear you</span></button>
+            <button class="btn small ghost hidden" data-mic-retry data-i18n="micRetry">Try again</button>
             <span class="micState" data-mic-state>Microphone off</span>
+            <span class="micPerm" data-mic-perm></span>
           </div>
+          <div class="micWhy hidden" data-mic-why></div>
           <div class="btnRow">
             <button class="btn primary" id="saveBtn" data-i18n="save">Save script</button>
             <button class="btn" id="libraryBtn"><span data-i18n="library">Library</span> <span id="libCount" style="color:#9fb0c8"></span></button>
@@ -334,7 +363,9 @@ body[dir=rtl] #textBody{letter-spacing:0}
     <div id="controls">
       <div class="ctlrow microw">
         <button class="cbtn micBtn" id="btnMic" data-mic><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"/><path d="M5 11v1a7 7 0 0 0 14 0v-1"/><path d="M12 19v2"/></svg><span data-mic-label data-i18n="micBtn">Let it hear you</span></button>
+        <button class="cbtn hidden" data-mic-retry data-i18n="micRetry">Try again</button>
         <span class="micState" data-mic-state>Microphone off</span>
+        <span class="micPerm" data-mic-perm></span>
       </div>
       <div class="ctlrow">
         <button class="cbtn" id="btnBack" title="Back"><svg viewBox="0 0 24 24"><path d="M11 17l-5-5 5-5"/><path d="M18 17l-5-5 5-5"/></svg><span data-i18n="back">Back</span></button>
@@ -516,7 +547,15 @@ const STR = {
     keySaved: 'Key saved on this device', keyMissing: 'No key yet', keyBad: 'Cerebras rejected that key. Check it and paste it again.',
     keyNeeded: 'Add your Cerebras key first',
     keyTurnOn: 'Add your Cerebras key above and interview mode switches on',
-    micBtn: 'Let it hear you', micStop: 'Stop listening',
+    micBtn: 'Let it hear you', micStop: 'Stop listening', micRetry: 'Try again',
+    micDeclined: 'Microphone declined', micDenied: 'Microphone blocked in site settings',
+    micNoDevice: 'No microphone found', micInApp: 'This in-app browser cannot use the microphone',
+    micWhyDeclined: 'The browser asked and the prompt was dismissed. Tap Let it hear you and choose Allow.',
+    micWhyDenied: 'The browser refused the microphone without asking, because this site is blocked in its settings. Open the padlock or the site settings, allow the microphone, then tap Try again.',
+    micWhyNoDevice: 'No microphone was found on this device. Plug one in or pick another input, then tap Try again.',
+    micWhyInApp: 'Telegram and other apps open links in their own browser, which cannot use the microphone. Tap Copy link, open it in Safari or Chrome, and it works.',
+    micWhyNone: 'This browser has no microphone support at all. Use auto speed or words per minute instead.',
+    micWhyBlocked: 'The microphone could not be started. Tap Try again, or check the microphone in the browser settings.',
     micOff: 'Microphone off', micAsk: 'Asking for the microphone', micOn: 'Listening',
     micBlocked: 'Microphone blocked, tap to allow',
     micNone: 'This browser cannot hear you. Use auto speed.',
@@ -568,7 +607,15 @@ const STR = {
     keySaved: 'المفتاح محفوظ على هذا الجهاز', keyMissing: 'لا يوجد مفتاح بعد', keyBad: 'رفض Cerebras هذا المفتاح. تأكد منه والصقه مرة أخرى.',
     keyNeeded: 'أضف مفتاح Cerebras أولًا',
     keyTurnOn: 'أضف مفتاح Cerebras أعلاه ليعمل وضع المقابلة',
-    micBtn: 'دعه يسمعك', micStop: 'أوقف الاستماع',
+    micBtn: 'دعه يسمعك', micStop: 'أوقف الاستماع', micRetry: 'حاول مرة أخرى',
+    micDeclined: 'لم يُمنح إذن الميكروفون', micDenied: 'الميكروفون محظور في إعدادات الموقع',
+    micNoDevice: 'لا يوجد ميكروفون', micInApp: 'متصفح التطبيق لا يستطيع استخدام الميكروفون',
+    micWhyDeclined: 'طلب المتصفح الإذن ولم يتم الرد. اضغط «دعه يسمعك» ثم اختر السماح.',
+    micWhyDenied: 'رفض المتصفح الميكروفون دون سؤال لأن الموقع محظور في إعداداته. افتح القفل أو إعدادات الموقع، اسمح بالميكروفون، ثم اضغط «حاول مرة أخرى».',
+    micWhyNoDevice: 'لم يُعثر على ميكروفون في هذا الجهاز. وصّل واحدًا أو اختر إدخالًا آخر ثم حاول مرة أخرى.',
+    micWhyInApp: 'تفتح تطبيقات مثل تيليجرام الروابط في متصفحها الخاص، وهو لا يستطيع استخدام الميكروفون. اضغط «نسخ الرابط» وافتحه في Safari أو Chrome.',
+    micWhyNone: 'هذا المتصفح لا يدعم الميكروفون. استخدم السرعة التلقائية أو الكلمات في الدقيقة.',
+    micWhyBlocked: 'لم يبدأ الميكروفون. اضغط «حاول مرة أخرى» أو تحقق من إعدادات الميكروفون.',
     micOff: 'الميكروفون مغلق', micAsk: 'يطلب إذن الميكروفون', micOn: 'يسمعك الآن',
     micBlocked: 'الميكروفون محظور، اضغط للسماح',
     micNone: 'هذا المتصفح لا يستطيع سماعك. استخدم السرعة التلقائية.',
@@ -2173,6 +2220,12 @@ function init() {
   }
   updateKeyStatus();
   wireMic();
+  const forced = (function () {
+    try { return new URLSearchParams(location.search).get('inapp'); } catch (e) { return ''; }
+  })();
+  const app = inAppBrowserName();
+  if (app) showInAppPanel(app);
+  else if (forced) showInAppPanel(forced);
   if (!SR) {
     const hint = $('savedHint');
     hint.textContent = 'Voice mode needs Chrome, Edge or Safari with speech recognition.';
@@ -2214,19 +2267,66 @@ if ('serviceWorker' in navigator) {
 
 
 /* ================= microphone, build stamp, update prompt ================= */
-const BUILD = '2026-12-17f';
-const mic = { state: 'off' };
+const BUILD = '2026-12-17g';
+const mic = { state: 'off', perm: 'unknown', why: '' };
 
-function micText() {
-  const map = { off: 'micOff', asking: 'micAsk', on: 'micOn', blocked: 'micBlocked', none: 'micNone' };
+/* The browser inside Telegram, Instagram, Facebook, WhatsApp and LinkedIn is a
+   webview: most refuse the microphone outright and never show a prompt. */
+function inAppBrowserName() {
+  const u = navigator.userAgent || '';
+  if (/Telegram/i.test(u)) return 'Telegram';
+  if (/Instagram/i.test(u)) return 'Instagram';
+  if (/FBAN|FBAV|FB_IAB|FBIOS|FB4A/i.test(u)) return 'Facebook';
+  if (/WhatsApp/i.test(u)) return 'WhatsApp';
+  if (/LinkedInApp/i.test(u)) return 'LinkedIn';
+  if (/; wv\)/i.test(u)) return 'this app';
+  return '';
+}
+
+function showInAppPanel(name) {
+  const panel = $('inappPanel');
+  if (!panel) return;
+  const body = $('inappBody');
+  if (body) {
+    body.textContent = 'The browser inside ' + (name || 'this app') + ' cannot use the microphone, so voice pacing and the interview copilot will not work here. Open this page in Safari or Chrome and everything works.';
+  }
+  const title = $('inappTitle');
+  if (title) title.textContent = 'Open this in Safari or Chrome';
+  const field = $('inappUrl');
+  if (field) field.value = location.href;
+  panel.classList.remove('hidden');
+}
+
+async function readMicPermission() {
+  try {
+    if (!navigator.permissions || !navigator.permissions.query) { mic.perm = 'unknown'; return; }
+    const st = await navigator.permissions.query({ name: 'microphone' });
+    mic.perm = st.state || 'unknown';
+    st.onchange = function () { mic.perm = st.state; renderMic(); };
+  } catch (e) { mic.perm = 'unknown'; }
+}
+
+function micShort() {
+  const map = {
+    off: 'micOff', asking: 'micAsk', on: 'micOn',
+    blocked: 'micBlocked', declined: 'micDeclined', denied: 'micDenied',
+    nomike: 'micNoDevice', inapp: 'micInApp', none: 'micNone'
+  };
   return t(map[mic.state] || 'micOff');
 }
 
 function renderMic() {
-  const txt = micText();
-  document.querySelectorAll('[data-mic-state]').forEach((n) => { n.textContent = txt; });
+  const short = micShort();
+  document.querySelectorAll('[data-mic-state]').forEach((n) => { n.textContent = short; });
+  document.querySelectorAll('[data-mic-perm]').forEach((n) => { n.textContent = 'permission: ' + mic.perm; });
+  document.querySelectorAll('[data-mic-why]').forEach((n) => {
+    n.textContent = mic.why || '';
+    n.classList.toggle('hidden', !mic.why);
+  });
+  const bad = mic.state === 'blocked' || mic.state === 'denied' || mic.state === 'declined' || mic.state === 'nomike' || mic.state === 'inapp';
+  document.querySelectorAll('[data-mic-retry]').forEach((n) => { n.classList.toggle('hidden', !bad); });
   const hud = $('hudMic');
-  if (hud) hud.className = 'chip' + (mic.state === 'on' ? ' on live' : mic.state === 'blocked' ? ' warn' : '');
+  if (hud) hud.className = 'chip' + (mic.state === 'on' ? ' on live' : bad ? ' warn' : '');
   document.querySelectorAll('[data-mic-label]').forEach((n) => { n.textContent = mic.state === 'on' ? t('micStop') : t('micBtn'); });
   document.querySelectorAll('[data-mic]').forEach((n) => { n.classList.toggle('on', mic.state === 'on'); });
   const st = $('buildStamp');
@@ -2235,29 +2335,60 @@ function renderMic() {
 
 /* The only place the microphone is ever requested. Never on load: only from a tap. */
 async function askMic() {
-  if (mic.state === 'on') { stopVoice(); mic.state = 'off'; renderMic(); updateVoiceChip(); return; }
-  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { mic.state = 'none'; renderMic(); return; }
-  mic.state = 'asking';
-  renderMic();
+  if (mic.state === 'on') { stopVoice(); mic.state = 'off'; mic.why = ''; renderMic(); updateVoiceChip(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    mic.state = 'none'; mic.why = t('micWhyNone'); renderMic(); return;
+  }
+  const app = inAppBrowserName();
+  mic.state = 'asking'; mic.why = ''; renderMic();
   try {
     const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
     if (stream) stream.getTracks().forEach((tr) => { try { tr.stop(); } catch (e) {} });
-    mic.state = 'on';
+    mic.state = 'on'; mic.why = '';
+    await readMicPermission();
     if (S.mode !== 'voice') { S.mode = 'voice'; saveSettings(); applySettings(); }
     if (playing) startVoice();
-    renderMic();
-    updateHud();
+    renderMic(); updateHud();
   } catch (e) {
     const name = (e && e.name) || '';
-    const denied = name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError';
-    mic.state = denied ? 'blocked' : 'off';
+    await readMicPermission();
+    if (name === 'NotFoundError' || name === 'DevicesNotFoundError' || name === 'OverconstrainedError') {
+      mic.state = 'nomike'; mic.why = t('micWhyNoDevice');
+    } else if (name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError') {
+      if (app || mic.perm === 'denied') {
+        mic.state = app ? 'inapp' : 'denied';
+        mic.why = app ? t('micWhyInApp') : t('micWhyDenied');
+        if (app) showInAppPanel(app);
+      } else {
+        mic.state = 'declined';
+        mic.why = t('micWhyDeclined');
+      }
+    } else {
+      mic.state = 'blocked'; mic.why = t('micWhyBlocked');
+    }
     renderMic();
-    if (denied) toast(t('micHelp'), 5200);
+    toast(micShort(), 4200);
   }
 }
 
 function wireMic() {
   document.querySelectorAll('[data-mic]').forEach((b) => { on(b, 'click', askMic); });
+  document.querySelectorAll('[data-mic-retry]').forEach((b) => { on(b, 'click', askMic); });
+  const copy = $('inappCopy');
+  if (copy) on(copy, 'click', function () {
+    const url = location.href;
+    const done = function () { copy.textContent = 'Copied'; };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(done).catch(function () {
+        const f = $('inappUrl'); if (f) { f.select(); try { document.execCommand('copy'); done(); } catch (e) {} }
+      });
+    } else {
+      const f = $('inappUrl'); if (f) { f.select(); try { document.execCommand('copy'); done(); } catch (e) {} }
+    }
+  });
+  const skip = $('inappSkip');
+  if (skip) on(skip, 'click', function () { const p2 = $('inappPanel'); if (p2) p2.classList.add('hidden'); });
+  readMicPermission().then(renderMic);
   renderMic();
 }
 
@@ -2280,4 +2411,4 @@ init();
 })();
 </script>
 </body>
-</html>
+  </html>
