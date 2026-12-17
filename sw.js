@@ -1,12 +1,13 @@
 /* Teleprompter service worker: cache-first app shell, versioned cache.
    Bump CACHE_VERSION on every deploy so a new build replaces the old copy. */
-const CACHE_VERSION = 'teleprompter-2026-12-17g';
+const CACHE_VERSION = 'teleprompter-2026-12-17h';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './tp-icon-192.png', './tp512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_VERSION)
       .then((cache) => cache.addAll(SHELL))
+      .then(() => self.skipWaiting())
   );
 });
 
