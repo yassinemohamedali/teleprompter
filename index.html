@@ -487,7 +487,8 @@ const STR = {
     listening: 'Listening…', noQuestion: 'Nothing heard. Try again.', copilot: 'Copilot',
     keyNote: 'Your own key, saved on this device only. It goes to the server only to ask Cerebras, and is not stored there.',
     keySaved: 'Key saved on this device', keyMissing: 'No key yet', keyBad: 'Cerebras rejected that key. Check it and paste it again.',
-    keyNeeded: 'Add your Cerebras key first'
+    keyNeeded: 'Add your Cerebras key first',
+    keyTurnOn: 'Add your Cerebras key above and interview mode switches on'
   },
   ar: {
     brand: 'التلقين', words: 'كلمة', start: 'ابدأ العرض', save: 'احفظ النص',
@@ -532,7 +533,8 @@ const STR = {
     listening: 'يستمع…', noQuestion: 'لم أسمع شيئًا. حاول مرة أخرى.', copilot: 'مساعد',
     keyNote: 'مفتاحك أنت، يُحفظ على هذا الجهاز فقط. يذهب إلى الخادم لطلب السؤال من Cerebras فقط، ولا يُحفظ هناك.',
     keySaved: 'المفتاح محفوظ على هذا الجهاز', keyMissing: 'لا يوجد مفتاح بعد', keyBad: 'رفض Cerebras هذا المفتاح. تأكد منه والصقه مرة أخرى.',
-    keyNeeded: 'أضف مفتاح Cerebras أولًا'
+    keyNeeded: 'أضف مفتاح Cerebras أولًا',
+    keyTurnOn: 'أضف مفتاح Cerebras أعلاه ليعمل وضع المقابلة'
   }
 };
 const t = (k) => (STR[S.uiLang] && STR[S.uiLang][k]) || STR.en[k] || k;
@@ -2088,7 +2090,7 @@ function probeInterview() {
       card.classList.toggle('hidden', !exists);
       if (exists && body && body.error === 'no_key') {
         const hint = $('interviewHint');
-        if (hint) hint.textContent = 'Interview mode is not configured yet: the server has no key.';
+        if (hint) hint.textContent = t('keyTurnOn');
       }
     });
   }).catch(function () {
