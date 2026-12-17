@@ -2256,18 +2256,13 @@ if ('serviceWorker' in navigator) {
       });
       setTimeout(function () { try { reg.update(); } catch (e) {} }, 2500);
     }).catch(function () {});
-    let done = false;
-    navigator.serviceWorker.addEventListener('controllerchange', function () {
-      if (done || !updatePending) return;
-      done = true;
-      location.reload();
-    });
+    /* Never reload behind his back: the bar above is the only way to swap builds. */
   });
 }
 
 
 /* ================= microphone, build stamp, update prompt ================= */
-const BUILD = '2026-12-17g';
+const BUILD = '2026-12-17h';
 const mic = { state: 'off', perm: 'unknown', why: '' };
 
 /* The browser inside Telegram, Instagram, Facebook, WhatsApp and LinkedIn is a
@@ -2401,7 +2396,9 @@ function showUpdateBar(worker) {
   bar.classList.remove('hidden');
   bar.textContent = t('updateReady');
   bar.onclick = function () {
-    try { worker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { location.reload(); }
+    bar.textContent = t('updateReady');
+    try { worker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) {}
+    setTimeout(function () { location.reload(); }, 500);
   };
 }
 
@@ -2411,4 +2408,4 @@ init();
 })();
 </script>
 </body>
-  </html>
+                                       </html>
