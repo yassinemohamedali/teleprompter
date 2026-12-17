@@ -14,11 +14,22 @@
   "build": {
     "appId": "com.teleprompter.overlay",
     "productName": "Teleprompter",
-    "directories": { "output": "dist" },
-    "files": ["main.js", "package.json", "assets/**"],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "package.json"
+    ],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }],
-      "icon": "assets/icon.png"
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
     },
     "nsis": {
       "oneClick": false,
