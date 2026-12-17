@@ -1,7 +1,7 @@
 {
   "name": "teleprompter-desktop",
   "productName": "Teleprompter",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Interview copilot overlay for Windows",
   "main": "main.js",
   "author": "Yassine Mohamed Ali",
