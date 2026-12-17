@@ -43,11 +43,17 @@ button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 .textbtn{padding:0 12px;height:38px;border-radius:11px;background:var(--panel);border:1px solid var(--line);font-size:13px;font-weight:600;color:#cbd5e4}
 
 /* ---------- editor ---------- */
-#editorView{background:radial-gradient(1200px 600px at 50% -10%,#141a24 0%,#0b0d10 60%)}
+#editorView{background:
+  radial-gradient(900px 520px at 12% -8%, rgba(76,141,255,.20), transparent 62%),
+  radial-gradient(760px 460px at 92% 4%, rgba(56,211,159,.13), transparent 60%),
+  radial-gradient(1100px 700px at 50% 110%, rgba(120,90,255,.12), transparent 60%),
+  #0a0c10}
 .editorScroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 12px calc(env(safe-area-inset-bottom,0px) + 18px);overscroll-behavior:contain}
 .editorInner{max-width:1080px;margin:0 auto;display:grid;gap:12px}
 @media(min-width:900px){.editorInner{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:start;padding-top:4px}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:14px}
+.card{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.11);border-radius:16px;padding:14px;
+  -webkit-backdrop-filter:blur(18px) saturate(1.25);backdrop-filter:blur(18px) saturate(1.25);
+  box-shadow:0 18px 40px -28px #000, inset 0 1px 0 rgba(255,255,255,.06)}
 .card h2{margin:0 0 10px;font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--dim);font-weight:700}
 .titleInput{width:100%;background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px 12px;font-size:16px;font-weight:600;outline:none}
 .titleInput:focus{border-color:var(--accent)}
@@ -65,7 +71,9 @@ button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 .metaRow{display:flex;gap:14px;flex-wrap:wrap;margin-top:9px;font-size:12.5px;color:var(--dim)}
 .metaRow b{color:#c8d2e2;font-weight:600}
 .btnRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.btn{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 14px;border-radius:12px;background:var(--panel2);border:1px solid var(--line);font-size:14px;font-weight:600;color:#dbe3ef}
+.btn{display:inline-flex;align-items:center;gap:7px;height:42px;padding:0 14px;border-radius:12px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.13);font-size:14px;font-weight:600;color:#e3eaf6;
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
 .btn:active{transform:translateY(1px)}
 .btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
 .btn.ghost{background:transparent}
@@ -131,7 +139,14 @@ body[dir=rtl] .switch[aria-checked=true]::after{transform:translateX(-21px)}
 #textBody p.cue{font-size:.78em;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:#7fa8ff;margin-top:.9em;margin-bottom:.3em}
 #textBody p.past{opacity:.42}
 #textBody p.now{opacity:1}
-#textBody .w{display:inline}
+#textBody .w{display:inline;transition:color .12s,background .12s}
+#textBody .w.said{color:#6f8bb5}
+#textBody .w.active{background:rgba(76,141,255,.30);color:#fff;border-radius:5px;box-shadow:0 0 0 2px rgba(76,141,255,.35)}
+body.compact #textBody{font-size:calc(var(--tp-size) * .86)}
+body.compact #controls{padding:6px 6px calc(env(safe-area-inset-bottom,0px) + 6px);gap:4px}
+body.compact .cbtn{min-width:44px;height:42px;font-size:9.5px}
+body.compact .cbtn.play{min-width:60px;height:48px}
+body.compact #hud{font-size:11px}
 #textBody .w.hit{background:rgba(76,141,255,.22);border-radius:4px;box-shadow:0 0 0 1px rgba(76,141,255,.35) inset}
 body[dir=rtl] #textBody{letter-spacing:0}
 #readline{position:absolute;left:0;right:0;height:0;border-top:2px solid rgba(76,141,255,.75);pointer-events:none;z-index:3}
@@ -141,7 +156,9 @@ body[dir=rtl] #textBody{letter-spacing:0}
 
 /* hud */
 #hud{position:absolute;top:0;left:0;right:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 12px 8px;display:flex;gap:8px;align-items:center;z-index:6;pointer-events:none;font-size:12px;color:#9fb0c8}
-#hud .chip{background:rgba(12,16,22,.72);border:1px solid rgba(255,255,255,.08);border-radius:99px;padding:5px 10px;backdrop-filter:blur(8px);white-space:nowrap}
+#hud .chip{background:rgba(16,20,27,.55);border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:5px 10px;
+  -webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);white-space:nowrap;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)}
 #hud .chip.on{color:#bfe0ff;border-color:rgba(76,141,255,.45)}
 #hud .chip.live{color:#9dffcf;border-color:rgba(56,211,159,.5)}
 #hud .chip.warn{color:#ffd79a;border-color:rgba(255,184,77,.5)}
@@ -152,13 +169,17 @@ body[dir=rtl] #textBody{letter-spacing:0}
 #controls{
   position:absolute;left:0;right:0;bottom:0;z-index:8;padding:10px 10px calc(env(safe-area-inset-bottom,0px) + 10px);
   display:flex;flex-direction:column;gap:8px;
-  background:linear-gradient(0deg,rgba(6,8,11,.96),rgba(6,8,11,.82) 60%,rgba(6,8,11,0));
+  -webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3);
+  background:linear-gradient(0deg,rgba(12,15,21,.80),rgba(12,15,21,.52) 62%,rgba(12,15,21,0));
+  border-top:1px solid rgba(255,255,255,.07);
   transition:opacity .2s ease,transform .2s ease;
 }
 #controls.hide{opacity:0;transform:translateY(14px);pointer-events:none}
 .ctlrow{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
 .ctlrow::-webkit-scrollbar{display:none}
-.cbtn{flex:none;min-width:52px;height:50px;padding:0 10px;border-radius:13px;background:rgba(28,34,44,.92);border:1px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#dbe4f2;font-size:10.5px;font-weight:600;letter-spacing:.02em}
+.cbtn{flex:none;min-width:52px;height:50px;padding:0 10px;border-radius:13px;background:rgba(255,255,255,.075);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.14);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.07);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#dbe4f2;font-size:10.5px;font-weight:600;letter-spacing:.02em}
 .cbtn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .cbtn:active{background:rgba(46,56,70,.95)}
 .cbtn.play{min-width:74px;height:58px;background:linear-gradient(180deg,#5b98ff,#3f7ff2);border-color:#5b98ff;color:#fff;font-size:11.5px}
@@ -177,7 +198,10 @@ body[dir=rtl] #textBody{letter-spacing:0}
 
 /* sheets */
 .sheet{position:absolute;inset:0;z-index:12;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,5,8,.6)}
-.sheetCard{width:100%;max-width:560px;max-height:82%;overflow-y:auto;background:#10151c;border:1px solid #222b37;border-radius:18px 18px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 16px);color:#e8ecf3}
+.sheetCard{width:100%;max-width:560px;max-height:82%;overflow-y:auto;background:rgba(18,22,29,.86);
+  -webkit-backdrop-filter:blur(26px) saturate(1.3);backdrop-filter:blur(26px) saturate(1.3);
+  border:1px solid rgba(255,255,255,.12);box-shadow:0 -20px 60px -30px #000, inset 0 1px 0 rgba(255,255,255,.07);
+  border-radius:18px 18px 0 0;padding:14px 14px calc(env(safe-area-inset-bottom,0px) + 16px);color:#e8ecf3}
 @media(min-width:700px){.sheet{align-items:center}.sheetCard{border-radius:18px;margin:0 12px}}
 .sheetHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
 .sheetHead h3{margin:0;font-size:16px}
@@ -239,7 +263,16 @@ body[dir=rtl] #textBody{letter-spacing:0}
         <div class="card hidden" id="interviewCard" style="margin-top:12px">
           <h2 data-i18n="interview">Interview mode</h2>
           <textarea id="interviewBrief" class="briefInput" placeholder="Paste the role, the job description, or your own notes. It asks one question at a time and can draft an answer for you to read off the screen."></textarea>
-          <div class="btnRow">
+          <div style="margin-top:10px">
+            <input id="keyInput" type="password" class="briefInput" style="min-height:0;height:42px" placeholder="Your Cerebras API key" autocomplete="off" spellcheck="false">
+            <div class="btnRow" style="margin-top:8px">
+              <button class="btn small" id="keySave" data-i18n="saveKey">Save key</button>
+              <button class="btn small ghost" id="keyClear" data-i18n="clearKey">Clear</button>
+              <span class="hint" id="keyStatus" style="margin:0;align-self:center"></span>
+            </div>
+            <div class="hint" style="margin-top:6px" data-i18n="keyNote">Your own key, saved on this device only. It goes to the server only to ask Cerebras, and is not stored there.</div>
+          </div>
+          <div class="btnRow" style="margin-top:10px">
             <button class="btn primary" id="interviewStart" data-i18n="startInterview">Start interview</button>
           </div>
           <div class="hint" id="interviewHint" data-i18n="interviewHint">Questions are asked out loud. A drafted answer is a draft: your own words always replace it.</div>
@@ -272,6 +305,7 @@ body[dir=rtl] #textBody{letter-spacing:0}
       <div class="chip" id="hudState">Ready</div>
       <div class="chip" id="hudSpeed">60 px/s</div>
       <div class="chip hidden" id="hudVoice">Mic</div>
+      <div class="chip hidden" id="hudCap">Call audio</div>
       <div class="grow" style="flex:1"></div>
       <div class="chip" id="hudTime">0:00</div>
     </div>
@@ -289,6 +323,10 @@ body[dir=rtl] #textBody{letter-spacing:0}
         <button class="cbtn" id="btnCues"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h13"/></svg><span data-i18n="cues">Cues</span></button>
         <button class="cbtn" id="btnMirror"><svg viewBox="0 0 24 24"><path d="M12 3v18"/><path d="M8 7L4 12l4 5"/><path d="M16 7l4 5-4 5"/></svg><span data-i18n="mirror">Mirror</span></button>
         <button class="cbtn" id="btnSettings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-2.9 1.2 2 2 0 1 1-4 0 1.7 1.7 0 0 0-2.9-1.2l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1A1.7 1.7 0 0 0 3 15a2 2 0 1 1 0-4 1.7 1.7 0 0 0 1.4-2.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1A1.7 1.7 0 0 0 10 4a2 2 0 1 1 4 0 1.7 1.7 0 0 0 2.9 1.4l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1A1.7 1.7 0 0 0 21 11a2 2 0 1 1 0 4z"/></svg><span data-i18n="settings">Settings</span></button>
+        <button class="cbtn" id="btnPip" title="Float over the call"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><rect x="12" y="11" width="7" height="6" rx="1"/></svg><span data-i18n="float">Float</span></button>
+        <button class="cbtn" id="btnCompact" title="Compact"><svg viewBox="0 0 24 24"><path d="M4 8h16M4 16h10"/></svg><span data-i18n="compact">Compact</span></button>
+        <button class="cbtn" id="btnCap" title="Capture the call audio"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 0 1 16 0"/><rect x="3" y="12" width="4" height="7" rx="2"/><rect x="17" y="12" width="4" height="7" rx="2"/></svg><span data-i18n="capture">Call audio</span></button>
+        <button class="cbtn" id="btnAsk" title="Ask AI"><svg viewBox="0 0 24 24"><path d="M12 4a5 5 0 0 1 5 5v3a5 5 0 0 1-10 0V9a5 5 0 0 1 5-5z"/><path d="M5 11v1a7 7 0 0 0 14 0v-1"/></svg><span data-i18n="ask">Ask AI</span></button>
         <button class="cbtn" id="btnFull"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span data-i18n="full">Full</span></button>
         <button class="cbtn" id="btnExit"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-i18n="exit">Exit</span></button>
       </div>
@@ -314,6 +352,19 @@ body[dir=rtl] #textBody{letter-spacing:0}
     <div class="sheetCard">
       <div class="sheetHead"><h3 data-i18n="settings">Settings</h3><button class="btn small" data-close>Close</button></div>
       <div id="settingsReader"></div>
+    </div>
+  </div>
+
+  <div class="sheet hidden" id="capSheet">
+    <div class="sheetCard">
+      <div class="sheetHead"><h3 data-i18n="capture">Call audio</h3><button class="btn small" data-close>Close</button></div>
+      <div class="hint" style="margin:0 0 10px" data-i18n="capPick">Pick what you are in. The browser asks once, then it remembers.</div>
+      <div class="cueList">
+        <button class="cueItem" id="capMeet"><span class="idx">1</span><span class="txt" data-i18n="capMeet">Google Meet in a tab: choose that tab, tick Share tab audio</span></button>
+        <button class="cueItem" id="capZoom"><span class="idx">2</span><span class="txt" data-i18n="capZoom">Zoom desktop app: choose the screen, tick Share system audio</span></button>
+      </div>
+      <div class="hint" style="margin-top:12px;color:#bfe0ff" data-i18n="capShare">Share one window or one tab in Zoom or Meet, never the whole screen. Then this window is not visible to the other side.</div>
+      <div class="hint" style="margin-top:8px" data-i18n="capBlur">This window cannot be see-through over another app: the frosted blur is this window's own backdrop. Park it in a corner under the camera, sized so most of the call stays visible.</div>
     </div>
   </div>
 
@@ -418,7 +469,25 @@ const STR = {
     repeat: 'Repeat', nextQ: 'Next question', myAnswer: 'My answer', saveAnswer: 'Use my answer',
     mineHint: 'Anything you type here is kept and shown instead of a drafted answer.',
     question: 'Question', draftLabel: 'Draft, make it yours', yourAnswer: 'Your answer',
-    thinking: 'Thinking', interviewOff: 'Interview mode needs the hosted version.', askedLabel: 'Question'
+    thinking: 'Thinking', interviewOff: 'Interview mode needs the hosted version.', askedLabel: 'Question',
+    saveKey: 'Save key', clearKey: 'Clear',
+    float: 'Float', compact: 'Compact', ask: 'Ask AI', capture: 'Call audio',
+    capOn: 'Call audio on', capOff: 'Call audio off', capNoAudio: 'No audio was shared. Tick "Share tab audio" when the picker asks.',
+    capUnsupported: 'This browser cannot capture tab audio. Keep the call on speakers and use the microphone.',
+    capEnded: 'Call audio capture stopped.',
+    phoneNote: 'On a phone there is no call-audio capture: tap Ask AI when a question starts, and it listens through the microphone.',
+    capPick: 'Pick what you are in. The browser asks once, then it remembers.',
+    capMeet: 'Google Meet in a tab: choose that tab, tick Share tab audio',
+    capZoom: 'Zoom desktop app: choose the screen, tick Share system audio',
+    capBlur: 'This window cannot be see-through over another app: the frosted blur is this window\'s own backdrop. Park it in a corner under the camera, sized so most of the call stays visible.',
+    capWords: 'Words still come from the microphone; keep the call on speakers so it hears the interviewer.',
+    capShare: 'Share one window or one tab in Zoom or Meet, never the whole screen. Then this window is not visible to the other side.',
+    pipUnsupported: 'Floating window needs Chrome or Edge 116 or newer. Use Compact instead.',
+    askHint: 'Tap, then hold the phone up so it hears the question.',
+    listening: 'Listening…', noQuestion: 'Nothing heard. Try again.', copilot: 'Copilot',
+    keyNote: 'Your own key, saved on this device only. It goes to the server only to ask Cerebras, and is not stored there.',
+    keySaved: 'Key saved on this device', keyMissing: 'No key yet', keyBad: 'Cerebras rejected that key. Check it and paste it again.',
+    keyNeeded: 'Add your Cerebras key first'
   },
   ar: {
     brand: 'التلقين', words: 'كلمة', start: 'ابدأ العرض', save: 'احفظ النص',
@@ -444,7 +513,26 @@ const STR = {
     repeat: 'أعد', nextQ: 'السؤال التالي', myAnswer: 'إجابتي', saveAnswer: 'استخدم إجابتي',
     mineHint: 'ما تكتبه هنا يُحفظ ويُعرض بدل الإجابة المقترحة.',
     question: 'سؤال', draftLabel: 'مسودة، اجعلها بأسلوبك', yourAnswer: 'إجابتك',
-    thinking: 'جارٍ التفكير', interviewOff: 'وضع المقابلة يحتاج النسخة المستضافة.', askedLabel: 'سؤال'
+    thinking: 'جارٍ التفكير', interviewOff: 'وضع المقابلة يحتاج النسخة المستضافة.', askedLabel: 'سؤال',
+    saveKey: 'احفظ المفتاح', clearKey: 'مسح',
+    float: 'عائم', compact: 'مضغوط', ask: 'اسأل',
+    capture: 'صوت المكالمة',
+    capOn: 'صوت المكالمة يعمل', capOff: 'صوت المكالمة متوقف',
+    capNoAudio: 'لم يتم مشاركة صوت. اختر «مشاركة صوت التبويب».',
+    capUnsupported: 'هذا المتصفح لا يدعم التقاط صوت المكالمة.',
+    capEnded: 'توقف التقاط صوت المكالمة.',
+    phoneNote: 'على الهاتف لا يوجد تقاط لصوت المكالمة: اضغط «اسأل» عند بداية السؤال.',
+    capPick: 'اختر البرنامج الذي تستخدمه.',
+    capMeet: 'Google Meet في تبويب: اختر التبويب وفعّل مشاركة صوت التبويب.',
+    capZoom: 'Zoom على الجهاز: اختر الشاشة وفعّل مشاركة صوت النظام.',
+    capBlur: 'لا يمكن أن تكون النافذة شفافة فوق تطبيق آخر: التضبيب على خلفية النافذة نفسها. ضعها في زاوية تحت الكاميرا.',
+    capWords: 'الكلمات تأتي من الميكروفون؛ اترك صوت المكالمة على السماعات.',
+    pipUnsupported: 'النافذة العائمة تحتاج Chrome أو Edge 116 أو أحدث. استخدم الوضع المضغوط.',
+    askHint: 'اضغط ثم ارفع الهاتف ليسمع السؤال.',
+    listening: 'يستمع…', noQuestion: 'لم أسمع شيئًا. حاول مرة أخرى.', copilot: 'مساعد',
+    keyNote: 'مفتاحك أنت، يُحفظ على هذا الجهاز فقط. يذهب إلى الخادم لطلب السؤال من Cerebras فقط، ولا يُحفظ هناك.',
+    keySaved: 'المفتاح محفوظ على هذا الجهاز', keyMissing: 'لا يوجد مفتاح بعد', keyBad: 'رفض Cerebras هذا المفتاح. تأكد منه والصقه مرة أخرى.',
+    keyNeeded: 'أضف مفتاح Cerebras أولًا'
   }
 };
 const t = (k) => (STR[S.uiLang] && STR[S.uiLang][k]) || STR.en[k] || k;
@@ -605,7 +693,7 @@ function refreshControls() {
 }
 
 /* ================= script parsing ================= */
-const AR_RE = /[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\uFB50-\uFDFF\uFE70-\uFEFF]/g;
+const AR_RE = /[؀-ۿݐ-ݿࢠ-ࣿﭐ-﷿ﹰ-﻿]/g;
 const LAT_RE = /[A-Za-z]/g;
 
 function resolveDir(text) {
@@ -617,12 +705,12 @@ function resolveDir(text) {
 
 function normalize(s) {
   return String(s).toLowerCase()
-    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '')
-    .replace(/[\u0622\u0623\u0625\u0671]/g, '\u0627')
-    .replace(/\u0649/g, '\u064A')
-    .replace(/\u0629/g, '\u0647')
-    .replace(/\u0624/g, '\u0648')
-    .replace(/\u0626/g, '\u064A')
+    .replace(/[ؐ-ًؚ-ٰٟۖ-ۭـ]/g, '')
+    .replace(/[آأإٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ة/g, 'ه')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ي')
     .replace(/[^\p{L}\p{N}]+/gu, '');
 }
 
@@ -644,11 +732,38 @@ function parseScript(text) {
 
 const WORDS = [];
 const CUES = [];
+let activeWord = -1;
+
+function clearWordMarks() {
+  for (let i = 0; i < WORDS.length; i++) {
+    WORDS[i].el.classList.remove('said', 'active');
+  }
+  activeWord = -1;
+}
+
+function setActiveWord(idx) {
+  if (idx < 0 || idx >= WORDS.length) return;
+  if (activeWord === idx) return;
+  if (activeWord >= 0 && idx > activeWord) {
+    for (let i = activeWord; i < idx; i++) {
+      WORDS[i].el.classList.add('said');
+      WORDS[i].el.classList.remove('active');
+    }
+  } else {
+    for (let i = 0; i < WORDS.length; i++) WORDS[i].el.classList.toggle('said', i < idx);
+    for (let i = 0; i < WORDS.length; i++) WORDS[i].el.classList.remove('active');
+  }
+  WORDS[idx].el.classList.remove('said');
+  WORDS[idx].el.classList.add('active');
+  activeWord = idx;
+}
 
 function renderScript(text) {
   const col = $('textCol');
   col.innerHTML = '';
   WORDS.length = 0; CUES.length = 0;
+  activeWord = -1;
+  currentText = text;
   const blocks = parseScript(text);
   col.setAttribute('dir', resolveDir(text));
   blocks.forEach((b) => {
@@ -815,6 +930,7 @@ function exportScript() {
 
 /* ================= reader engine ================= */
 let readerActive = false;
+let currentText = '';
 let pos = 0, maxPos = 0, playing = false, lastTs = 0, rafId = 0;
 let readLinePx = 0, stageH = 0, wpmSpeed = 80;
 let voiceTarget = null;
@@ -1057,6 +1173,111 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible' && playing) acquireWake();
 });
 
+/* ---------- call audio capture (laptop) ---------- */
+const cap = { stream: null, ctx: null, analyser: null, level: 0, raf: 0, active: false };
+
+function capChip() {
+  const c = $('hudCap');
+  if (!c) return;
+  if (!cap.active) { c.classList.add('hidden'); return; }
+  c.classList.remove('hidden');
+  const bars = ['▁', '▂', '▄', '▆', '█'];
+  const idx = Math.min(4, Math.floor(cap.level * 6));
+  c.textContent = t('capOn') + ' ' + bars[idx];
+  c.className = 'chip live';
+}
+
+function stopCapture() {
+  if (cap.raf) cancelAnimationFrame(cap.raf);
+  cap.raf = 0;
+  if (cap.stream) { cap.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); }
+  if (cap.ctx) { try { cap.ctx.close(); } catch (e) {} }
+  cap.stream = null; cap.ctx = null; cap.analyser = null; cap.active = false; cap.level = 0;
+  const b = $('btnCap'); if (b) b.classList.remove('on');
+  capChip();
+}
+
+function meter() {
+  if (!cap.active || !cap.analyser) return;
+  const buf = new Uint8Array(cap.analyser.frequencyBinCount);
+  cap.analyser.getByteTimeDomainData(buf);
+  let sum = 0;
+  for (let i = 0; i < buf.length; i++) { const v = (buf[i] - 128) / 128; sum += v * v; }
+  cap.level = Math.min(1, Math.sqrt(sum / buf.length) * 4);
+  capChip();
+  cap.raf = requestAnimationFrame(meter);
+}
+
+function openCapSheet() {
+  if (cap.active) { stopCapture(); toast(t('capEnded'), 1800); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { toast(t('capUnsupported'), 3400); return; }
+  openSheet('capSheet');
+}
+
+async function startCapture(surface) {
+  closeSheets();
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) { toast(t('capUnsupported'), 3400); return; }
+  try {
+    const opts = { video: { displaySurface: surface === 'browser' ? 'browser' : 'monitor' }, audio: true };
+    const stream = await navigator.mediaDevices.getDisplayMedia(opts);
+    const audio = stream.getAudioTracks();
+    if (!audio.length) {
+      stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+      toast(t('capNoAudio'), 3600);
+      return;
+    }
+    stream.getVideoTracks().forEach(function (t) { try { t.stop(); } catch (e) {} });
+    cap.stream = stream;
+    cap.ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = cap.ctx.createMediaStreamSource(stream);
+    cap.analyser = cap.ctx.createAnalyser();
+    cap.analyser.fftSize = 512;
+    src.connect(cap.analyser);
+    cap.active = true;
+    audio[0].addEventListener('ended', function () { stopCapture(); toast(t('capEnded'), 1800); });
+    const b = $('btnCap'); if (b) b.classList.add('on');
+    meter();
+    flashToast(t('capOn'));
+  } catch (e) {
+    toast(t('capUnsupported'), 3400);
+  }
+}
+
+/* ---------- overlay posture ---------- */
+function toggleCompact() {
+  document.body.classList.toggle('compact');
+  const on = document.body.classList.contains('compact');
+  flashToast(on ? t('compact') : 'Full');
+  setTimeout(() => { if (readerActive) layoutReader(); }, 60);
+}
+
+async function openFloat() {
+  if (!('documentPictureInPicture' in window)) { toast(t('pipUnsupported'), 3200); return; }
+  try {
+    const pip = await window.documentPictureInPicture.requestWindow({ width: 620, height: 300 });
+    Array.from(document.styleSheets).forEach((ss) => {
+      try {
+        const css = Array.from(ss.cssRules).map((r) => r.cssText).join('\n');
+        const st = pip.document.createElement('style');
+        st.textContent = css;
+        pip.document.head.appendChild(st);
+      } catch (e) {}
+    });
+    pip.document.documentElement.style.cssText = 'margin:0;background:' + getComputedStyle(document.documentElement).getPropertyValue('--stage-bg');
+    pip.document.body.style.cssText = 'margin:0;overflow:hidden';
+    const stage = $('stage');
+    pip.document.body.appendChild(stage);
+    pip.addEventListener('pagehide', () => {
+      $('readerView').appendChild(stage);
+      setTimeout(() => { if (readerActive) layoutReader(); }, 60);
+    });
+    setTimeout(() => { if (readerActive) layoutReader(); }, 200);
+    toast('Floating. Keep it near the camera.', 2600);
+  } catch (e) {
+    toast(t('pipUnsupported'), 3200);
+  }
+}
+
 /* ---------- fullscreen ---------- */
 function toggleFullscreen() {
   const d = document;
@@ -1110,6 +1331,186 @@ function highlightWord(idx) {
   hitTimer = setTimeout(() => { if (hitEl) hitEl.classList.remove('hit'); hitEl = null; }, 900);
 }
 
+function handleSpeechText(text) {
+  const tokens = String(text).split(/\s+/).map(normalize).filter(Boolean);
+  if (tokens.length < 2) return;
+  voice.lastSpeech = Date.now();
+  voice.heard = true;
+  const idx = matchSpeech(tokens);
+  if (idx >= 0) {
+    setActiveWord(idx);
+    voiceTarget = WORDS[idx].top - readLinePx;
+    heardReading();
+  } else {
+    heardOther(text);
+  }
+  updateVoiceChip();
+}
+
+/* ---------- copilot: listen for the question ---------- */
+const Q = { buf: '', timer: 0, busy: false, lastAsk: 0 };
+const QWORDS = /(\?|؟)/;
+const QOPEN = /^(what|why|how|when|where|who|which|can you|could you|would you|tell me|describe|explain|walk me|talk me|give me|share|have you|do you|did you|are you|is it|was there|what's|how's|إيه|إيه اللي|ليه|إزاي|هل|ممكن|لماذا|اشرح|احكي|قول|ايه رايك)/i;
+
+function looksLikeQuestion(s) {
+  const t = String(s).trim();
+  if (!t) return false;
+  if (QWORDS.test(t)) return true;
+  return QOPEN.test(t) && t.split(/\s+/).length >= 4;
+}
+
+function heardReading() {
+  Q.buf = '';
+  clearTimeout(Q.timer);
+}
+
+function heardOther(text) {
+  const t = String(text).trim();
+  if (!t) return;
+  if (cap.active && cap.level < 0.05) return; // the call is silent: this is his own voice, not a question
+  Q.buf = (Q.buf + ' ' + t).trim().slice(-500);
+  clearTimeout(Q.timer);
+  Q.timer = setTimeout(maybeAsk, 900);
+}
+
+function maybeAsk() {
+  const s = Q.buf.trim();
+  Q.buf = '';
+  if (s.split(/\s+/).length < 4) return;
+  if (!looksLikeQuestion(s)) return;
+  if (Date.now() - Q.lastAsk < 4000) return;
+  askAbout(s);
+}
+
+async function streamAnswer(question, onText) {
+  const body = { action: 'answer', stream: true, key: getKey(), role: IV.brief, lang: IV.lang, question: question };
+  const r = await fetch('/api/interview', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) {
+    let msg = 'HTTP ' + r.status;
+    try { const j = await r.json(); msg = j.error || msg; } catch (e) {}
+    throw new Error(msg);
+  }
+  const reader = r.body.getReader();
+  const dec = new TextDecoder();
+  let acc = '';
+  while (true) {
+    const chunk = await reader.read();
+    if (chunk.done) break;
+    acc += dec.decode(chunk.value, { stream: true });
+    if (acc.trim()) onText(acc);
+  }
+  return acc.trim();
+}
+
+function appendAnswerSlot(question) {
+  const q = String(question).replace(/\s+/g, ' ').trim();
+  const base = (currentText || '').trim();
+  const text = base + '\n\n# Question\n' + q + '\n\n# Answer\n';
+  renderScript(text);
+  layoutReader();
+  const cue = CUES[CUES.length - 1];
+  if (cue) jumpToTop(cue.el.offsetTop);
+  syncWordPos();
+  const col = $('textCol');
+  const p = document.createElement('p');
+  p.className = 'streaming';
+  col.appendChild(p);
+  return p;
+}
+
+function finishAnswerSlot(slot, question, answer) {
+  const q = String(question).replace(/\s+/g, ' ').trim();
+  const base = (currentText || '').trim();
+  const text = base + '\n\n# Question\n' + q + '\n\n# Answer\n' + formatForReading(answer);
+  const keep = pos;
+  renderScript(text);
+  layoutReader();
+  const cue = CUES[CUES.length - 1];
+  if (cue) jumpToTop(cue.el.offsetTop);
+  syncWordPos();
+  setActiveWord(wordPos);
+}
+
+async function askAbout(question) {
+  if (Q.busy) return;
+  if (!getKey()) { toast(t('keyNeeded'), 2400); return; }
+  if (!IV.brief) IV.brief = (document.getElementById('interviewBrief') && document.getElementById('interviewBrief').value.trim()) || '';
+  IV.lang = resolveDir(IV.brief || question) === 'rtl' ? 'ar' : 'en';
+  Q.busy = true;
+  Q.lastAsk = Date.now();
+  const st = $('hudState');
+  if (st) { st.textContent = t('thinking'); st.className = 'chip on'; }
+  try {
+    const slot = appendAnswerSlot(question);
+    const text = await streamAnswer(question, function (partial) {
+      if (slot) slot.textContent = formatForReading(partial).replace(/\n\n/g, ' ');
+    });
+    finishAnswerSlot(slot, question, text || '');
+  } catch (e) {
+    toast(String(e.message).indexOf('bad_key') >= 0 ? t('keyBad') : t('interviewOff'), 3000);
+    if (st) { st.textContent = playing ? t('playing') : t('paused'); st.className = 'chip'; }
+  } finally {
+    Q.busy = false;
+  }
+}
+
+function formatForReading(text) {
+  const clean = String(text).replace(/[*_`#>]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const parts = clean.split(/(?<=[.!?؟])\s+/).filter(Boolean);
+  const lines = [];
+  let line = '';
+  parts.forEach((sent) => {
+    if ((line + ' ' + sent).trim().length > 90 && line) { lines.push(line.trim()); line = sent; }
+    else line = (line + ' ' + sent).trim();
+  });
+  if (line) lines.push(line.trim());
+  return lines.join('\n\n');
+}
+
+function insertAnswerBlock(question, answer) {
+  const q = String(question).replace(/\s+/g, ' ').trim();
+  const body = formatForReading(answer);
+  const base = (currentText || '').trim();
+  const text = base + '\n\n# Question\n' + q + '\n\n# Answer\n' + body;
+  const wasPlaying = playing;
+  renderScript(text);
+  layoutReader();
+  const cue = CUES[CUES.length - 1];
+  if (cue) { jumpToTop(cue.el.offsetTop); }
+  syncWordPos();
+  setActiveWord(wordPos);
+  if (wasPlaying) { /* keep scrolling */ }
+  flashToast(t('copilot'));
+}
+
+/* one-shot: tap the button, it listens, transcribes, drafts */
+let askRec = null;
+function askOnce() {
+  if (!SR) { toast('This browser has no speech recognition.'); return; }
+  if (!getKey()) { toast(t('keyNeeded'), 2400); return; }
+  if (askRec) { try { askRec.abort(); } catch (e) {} askRec = null; return; }
+  const rec = new SR();
+  rec.continuous = false;
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  const dir = $('textCol').getAttribute('dir') || 'ltr';
+  rec.lang = dir === 'rtl' ? 'ar-EG' : 'en-US';
+  askRec = rec;
+  toast(t('askHint'), 2200);
+  rec.onresult = (ev) => {
+    const txt = ev.results[0] && ev.results[0][0] ? ev.results[0][0].transcript : '';
+    if (txt && txt.trim()) askAbout(txt.trim());
+    else toast(t('noQuestion'), 2000);
+  };
+  rec.onerror = () => { toast(t('noQuestion'), 2000); };
+  rec.onend = () => { askRec = null; };
+  try { rec.start(); } catch (e) { askRec = null; }
+}
+
 function startVoice() {
   if (!SR) { toast('This browser has no speech recognition. Use auto speed.'); return; }
   if (voice.rec) return;
@@ -1129,17 +1530,7 @@ function startVoice() {
       const r = ev.results[i];
       if (r && r[0]) text += ' ' + r[0].transcript;
     }
-    const tokens = String(text).split(/\s+/).map(normalize).filter(Boolean);
-    if (tokens.length >= 2) {
-      voice.lastSpeech = Date.now();
-      voice.heard = true;
-      const idx = matchSpeech(tokens);
-      if (idx >= 0) {
-        voiceTarget = WORDS[idx].top - readLinePx;
-        highlightWord(idx);
-      }
-      updateVoiceChip();
-    }
+    handleSpeechText(text);
   };
   rec.onerror = (e) => {
     const err = e && e.error;
@@ -1258,7 +1649,11 @@ const SHORTCUTS = [
   ['R', 'Restart'],
   ['S', 'Settings'],
   ['C', 'Cues'],
-  ['H or ?', 'This list'],
+  ['H', 'Hide or show the bar'],
+  ['N', 'Next question (Ask AI)'],
+  ['Ctrl+Shift+L', 'Start or stop listening'],
+  ['Ctrl+Shift+X', 'Panic hide'],
+  ['?', 'This list'],
   ['Esc', 'Close, then exit'],
   ['Home / End', 'Top or bottom']
 ];
@@ -1305,7 +1700,15 @@ function onKey(e) {
   else if (k === 'r' || k === 'R') { restart(); }
   else if (k === 's' || k === 'S') { openSheet('quickSheet'); }
   else if (k === 'c' || k === 'C') { renderCueList(); openSheet('cueSheet'); }
-  else if (k === 'h' || k === 'H' || k === '?') { renderHelp(); openSheet('helpSheet'); }
+  else if (k === '?') { renderHelp(); openSheet('helpSheet'); }
+  else if (k === 'h' || k === 'H') {
+    const c = $('controls');
+    c.classList.toggle('hide');
+    $('stage').classList.toggle('bar-open', !c.classList.contains('hide'));
+  }
+  else if (k === 'n' || k === 'N') { askOnce(); }
+  else if ((e.ctrlKey || e.metaKey) && e.shiftKey && (k === 'L' || k === 'l')) { setMode(S.mode === 'voice' ? 'auto' : 'voice'); }
+  else if ((e.ctrlKey || e.metaKey) && e.shiftKey && (k === 'X' || k === 'x')) { panicHide(); }
   else if (k === 'Escape') {
     const open = document.querySelector('.sheet:not(.hidden)');
     if (open) closeSheets(); else exitReader();
@@ -1315,6 +1718,16 @@ function onKey(e) {
   else if (/^[1-9]$/.test(k)) { const i = Number(k) - 1; if (CUES[i]) jumpToCue(i); }
   else handled = false;
   if (handled) { e.preventDefault(); showControls(); }
+}
+
+function panicHide() {
+  try { stopCapture(); } catch (e) {}
+  try { ivStopSpeak(); } catch (e) {}
+  pause();
+  if (window.documentPictureInPicture && window.documentPictureInPicture.window) {
+    try { window.documentPictureInPicture.window.close(); } catch (e) {}
+  }
+  exitReader();
 }
 
 function nudgeSpeed(dir) {
@@ -1370,6 +1783,7 @@ function startReader() {
   readerActive = true;
   pos = 0;
   renderScript(text);
+  clearWordMarks();
   applyMirror();
   layoutReader();
   const saved = Number(store.get(posKey(), 0)) || 0;
@@ -1499,8 +1913,17 @@ function wireReader() {
   });
   on($('btnSettings'), 'click', () => openSheet('quickSheet'));
   on($('btnFull'), 'click', toggleFullscreen);
+  on($('btnCompact'), 'click', toggleCompact);
+  on($('btnPip'), 'click', openFloat);
+  on($('btnAsk'), 'click', askOnce);
+  on($('btnCap'), 'click', openCapSheet);
+  on($('capMeet'), 'click', function () { startCapture('browser'); });
+  on($('capZoom'), 'click', function () { startCapture('monitor'); });
   on($('btnExit'), 'click', exitReader);
   on($('interviewStart'), 'click', ivStart);
+  on($('keySave'), 'click', () => { setKey($('keyInput').value); $('keyInput').value = ''; flashSaved(t('keySaved')); });
+  on($('keyClear'), 'click', () => { clearKey(); flashSaved(t('clearKey')); });
+  on($('keyInput'), 'keydown', (e) => { if (e.key === 'Enter') { setKey($('keyInput').value); $('keyInput').value = ''; flashSaved(t('keySaved')); } });
   on($('btnNextQ'), 'click', () => ivAskNext());
   on($('btnDraft'), 'click', () => ivDraft());
   on($('btnRepeat'), 'click', () => ivSpeak(IV.question));
@@ -1533,8 +1956,20 @@ function ivRender() {
   $('interviewRow').classList.toggle('hidden', !IV.on);
 }
 
+const KEY_STORE = 'tp.key.cerebras';
+function getKey() { return String(store.get(KEY_STORE, '') || ''); }
+function setKey(v) { store.set(KEY_STORE, String(v || '').trim()); updateKeyStatus(); }
+function clearKey() { store.set(KEY_STORE, ''); const i = $('keyInput'); if (i) i.value = ''; updateKeyStatus(); }
+function updateKeyStatus() {
+  const st = $('keyStatus');
+  if (!st) return;
+  const has = !!getKey();
+  st.textContent = has ? t('keySaved') : t('keyMissing');
+  st.style.color = has ? '#9dffcf' : '';
+}
+
 async function ivApi(action, extra) {
-  const body = Object.assign({ action: action, role: IV.brief, lang: IV.lang }, extra || {});
+  const body = Object.assign({ action: action, role: IV.brief, lang: IV.lang, key: getKey() }, extra || {});
   const r = await fetch('/api/interview', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -1576,6 +2011,12 @@ async function ivAskNext() {
     ivRender();
     ivSpeak(IV.question);
   } catch (e) {
+    if (String(e.message).indexOf('bad_key') >= 0) {
+      IV.question = t('keyBad');
+      ivRender();
+      toast(t('keyBad'), 3200);
+      return;
+    }
     IV.question = t('interviewOff') + ' (' + e.message + ')';
     ivRender();
   } finally {
@@ -1594,7 +2035,7 @@ async function ivDraft() {
     IV.answer = out.text;
     ivRender();
   } catch (e) {
-    toast(t('interviewOff') + ' ' + e.message, 2600);
+    toast(String(e.message).indexOf('bad_key') >= 0 ? t('keyBad') : (t('interviewOff') + ' ' + e.message), 3200);
     ivRender();
   } finally {
     IV.busy = false;
@@ -1604,6 +2045,7 @@ async function ivDraft() {
 function ivStart() {
   const brief = $('interviewBrief').value.trim();
   if (!brief) { flashSaved('Paste the role or your notes first'); return; }
+  if (!getKey()) { flashSaved(t('keyNeeded')); $('keyInput').focus(); return; }
   IV.on = true;
   IV.brief = brief;
   IV.lang = resolveDir(brief) === 'rtl' ? 'ar' : 'en';
@@ -1679,6 +2121,11 @@ function init() {
   wireStage();
   updatePlayUI();
   probeInterview();
+  if (PHONE) {
+    const hint = $('interviewHint');
+    if (hint) hint.textContent = t('phoneNote');
+  }
+  updateKeyStatus();
   if (!SR) {
     const hint = $('savedHint');
     hint.textContent = 'Voice mode needs Chrome, Edge or Safari with speech recognition.';
@@ -1701,6 +2148,8 @@ if ('serviceWorker' in navigator) {
     navigator.serviceWorker.register('sw.js').catch(function () {});
   });
 }
+
+window.tpFeed = function (text) { handleSpeechText(text); return activeWord; };
 
 init();
 })();
