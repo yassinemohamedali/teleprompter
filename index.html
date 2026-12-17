@@ -77,6 +77,11 @@ button{border:0;background:none;cursor:pointer;touch-action:manipulation}
 }
 .startBtn:active{filter:brightness(.95)}
 .hint{font-size:12.5px;color:var(--dim);margin-top:9px;line-height:1.5}
+.briefInput{width:100%;min-height:88px;resize:vertical;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font-size:14.5px;line-height:1.5;outline:none}
+.briefInput:focus{border-color:var(--accent)}
+.pill{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:99px;background:#1d3f78;color:#dbe9ff;font-size:11.5px;font-weight:700;letter-spacing:.02em}
+.pill.mine{background:#1c4a3a;color:#a9f3d2}
+.pill.draft{background:#4a3a1c;color:#ffd79a}
 
 /* ---------- controls inside cards ---------- */
 .ctl{display:grid;grid-template-columns:1fr auto;align-items:center;gap:4px 10px;padding:9px 0;border-bottom:1px solid #1b212b}
@@ -228,6 +233,14 @@ body[dir=rtl] #textBody{letter-spacing:0}
           </div>
           <div class="hint" id="savedHint"></div>
         </div>
+        <div class="card hidden" id="interviewCard" style="margin-top:12px">
+          <h2 data-i18n="interview">Interview mode</h2>
+          <textarea id="interviewBrief" class="briefInput" placeholder="Paste the role, the job description, or your own notes. It asks one question at a time and can draft an answer for you to read off the screen."></textarea>
+          <div class="btnRow">
+            <button class="btn primary" id="interviewStart" data-i18n="startInterview">Start interview</button>
+          </div>
+          <div class="hint" id="interviewHint" data-i18n="interviewHint">Questions are asked out loud. A drafted answer is a draft: your own words always replace it.</div>
+        </div>
       </div>
       <div>
         <div class="card">
@@ -276,6 +289,12 @@ body[dir=rtl] #textBody{letter-spacing:0}
         <button class="cbtn" id="btnFull"><svg viewBox="0 0 24 24"><path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M8 21H5a2 2 0 0 1-2-2v-3M16 21h3a2 2 0 0 0 2-2v-3"/></svg><span data-i18n="full">Full</span></button>
         <button class="cbtn" id="btnExit"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-i18n="exit">Exit</span></button>
       </div>
+      <div class="ctlrow hidden" id="interviewRow">
+        <button class="cbtn" id="btnRepeat"><svg viewBox="0 0 24 24"><path d="M11 5L6 9l5 4"/><path d="M6 9h9a4 4 0 0 1 0 8H9"/></svg><span data-i18n="repeat">Repeat</span></button>
+        <button class="cbtn" id="btnDraft"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M4.2 7.5l2.6 1.5M17.2 15l2.6 1.5M4.2 16.5l2.6-1.5M17.2 9l2.6-1.5"/></svg><span data-i18n="draft">Draft answer</span></button>
+        <button class="cbtn" id="btnMine"><svg viewBox="0 0 24 24"><path d="M4 20h4l10-10-4-4L4 16z"/><path d="M14 6l4 4"/></svg><span data-i18n="myAnswer">My answer</span></button>
+        <button class="cbtn" id="btnNextQ"><svg viewBox="0 0 24 24"><path d="M5 12h13"/><path d="M13 6l6 6-6 6"/></svg><span data-i18n="nextQ">Next question</span></button>
+      </div>
     </div>
     <div id="countdown" class="hidden"><div class="num">3</div></div>
     <div id="toast"></div>
@@ -292,6 +311,15 @@ body[dir=rtl] #textBody{letter-spacing:0}
     <div class="sheetCard">
       <div class="sheetHead"><h3 data-i18n="settings">Settings</h3><button class="btn small" data-close>Close</button></div>
       <div id="settingsReader"></div>
+    </div>
+  </div>
+
+  <div class="sheet hidden" id="mineSheet">
+    <div class="sheetCard">
+      <div class="sheetHead"><h3 data-i18n="myAnswer">My answer</h3><button class="btn small" data-close>Close</button></div>
+      <div class="hint" style="margin:0 0 8px" data-i18n="mineHint">Anything you type here is kept and shown instead of a drafted answer.</div>
+      <textarea id="mineInput" class="briefInput" style="min-height:140px"></textarea>
+      <div class="btnRow"><button class="btn primary" id="mineSave" data-i18n="saveAnswer">Use my answer</button></div>
     </div>
   </div>
 
@@ -381,7 +409,13 @@ const STR = {
     ready: 'Ready', playing: 'Playing', paused: 'Paused', listening: 'Listening', hearing: 'Hearing you',
     waiting: 'Waiting for you', voiceOff: 'Mic blocked', saved: 'Saved', untitled: 'Untitled script',
     noCues: 'No cue points yet. Start a line with # to add one.', libEmpty: 'No saved scripts yet.',
-    draft: 'Draft', overwrite: 'Saved over the existing copy.'
+    draft: 'Draft', overwrite: 'Saved over the existing copy.',
+    interview: 'Interview mode', startInterview: 'Start interview',
+    interviewHint: 'Questions are asked out loud. A drafted answer is a draft: your own words always replace it.',
+    repeat: 'Repeat', nextQ: 'Next question', myAnswer: 'My answer', saveAnswer: 'Use my answer',
+    mineHint: 'Anything you type here is kept and shown instead of a drafted answer.',
+    question: 'Question', draftLabel: 'Draft, make it yours', yourAnswer: 'Your answer',
+    thinking: 'Thinking', interviewOff: 'Interview mode needs the hosted version.', askedLabel: 'Question'
   },
   ar: {
     brand: 'التلقين', words: 'كلمة', start: 'ابدأ العرض', save: 'احفظ النص',
@@ -401,7 +435,13 @@ const STR = {
     ready: 'جاهز', playing: 'يعمل', paused: 'متوقف', listening: 'يستمع', hearing: 'يسمعك',
     waiting: 'بانتظار كلامك', voiceOff: 'الميكروفون مغلق', saved: 'تم الحفظ', untitled: 'نص بدون عنوان',
     noCues: 'لا توجد علامات بعد. ابدأ السطر بعلامة #.', libEmpty: 'لا توجد نصوص محفوظة.',
-    draft: 'مسودة', overwrite: 'تم الحفظ فوق النسخة السابقة.'
+    draft: 'مسودة', overwrite: 'تم الحفظ فوق النسخة السابقة.',
+    interview: 'وضع المقابلة', startInterview: 'ابدأ المقابلة',
+    interviewHint: 'الأسئلة تُقرأ بصوت عالٍ. الإجابة المقترحة مسودة، وكلامك أنت يتقدم عليها دائمًا.',
+    repeat: 'أعد', nextQ: 'السؤال التالي', myAnswer: 'إجابتي', saveAnswer: 'استخدم إجابتي',
+    mineHint: 'ما تكتبه هنا يُحفظ ويُعرض بدل الإجابة المقترحة.',
+    question: 'سؤال', draftLabel: 'مسودة، اجعلها بأسلوبك', yourAnswer: 'إجابتك',
+    thinking: 'جارٍ التفكير', interviewOff: 'وضع المقابلة يحتاج النسخة المستضافة.', askedLabel: 'سؤال'
   }
 };
 const t = (k) => (STR[S.uiLang] && STR[S.uiLang][k]) || STR.en[k] || k;
@@ -842,8 +882,10 @@ function remainingText() {
 function updateHud() {
   const st = $('hudState');
   if (!st) return;
-  st.textContent = playing ? t('playing') : t('paused');
-  st.className = 'chip' + (playing ? ' on' : '');
+  if (!IV.on) {
+    st.textContent = playing ? t('playing') : t('paused');
+    st.className = 'chip' + (playing ? ' on' : '');
+  }
   const sp = $('hudSpeed');
   if (S.mode === 'auto') sp.textContent = Math.round(S.speed) + ' px/s';
   else if (S.mode === 'wpm') sp.textContent = S.wpm + ' wpm';
@@ -1316,6 +1358,7 @@ function requestFullscreenQuiet() {
 }
 
 function startReader() {
+  if (typeof IV !== 'undefined' && IV.on) ivExit();
   const text = $('scriptInput').value;
   if (!text.trim()) { flashSaved('Type or paste a script first'); return; }
   persistDraftNow();
@@ -1338,6 +1381,7 @@ function startReader() {
 
 function exitReader() {
   pause();
+  if (typeof IV !== 'undefined' && IV.on) ivExit();
   cancelCountdown();
   store.set(posKey(), Math.round(pos));
   readerActive = false;
@@ -1453,11 +1497,156 @@ function wireReader() {
   on($('btnSettings'), 'click', () => openSheet('quickSheet'));
   on($('btnFull'), 'click', toggleFullscreen);
   on($('btnExit'), 'click', exitReader);
+  on($('interviewStart'), 'click', ivStart);
+  on($('btnNextQ'), 'click', () => ivAskNext());
+  on($('btnDraft'), 'click', () => ivDraft());
+  on($('btnRepeat'), 'click', () => ivSpeak(IV.question));
+  on($('btnMine'), 'click', () => { $('mineInput').value = IV.mine || ''; openSheet('mineSheet'); });
+  on($('mineSave'), 'click', () => { IV.mine = $('mineInput').value.trim(); closeSheets(); ivRender(); });
   on($('countdown'), 'click', cancelCountdown);
   document.addEventListener('keydown', onKey);
   on(window, 'resize', () => { if (readerActive) { layoutReader(); dimPast(); } });
   on(window, 'orientationchange', () => { setTimeout(() => { if (readerActive) layoutReader(); }, 250); });
   if (window.visualViewport) on(window.visualViewport, 'resize', () => { if (readerActive) layoutReader(); });
+}
+
+
+/* ================= interview mode ================= */
+const IV = { on: false, brief: '', question: '', answer: '', mine: '', asked: [], busy: false, lang: 'en', model: '' };
+
+function ivText() { return IV.mine || IV.answer || IV.question || ' '; }
+
+function ivRender() {
+  renderScript(ivText());
+  layoutReader();
+  setPos(0);
+  syncWordPos();
+  const st = $('hudState');
+  if (st) {
+    if (IV.mine) { st.textContent = t('yourAnswer'); st.className = 'chip live'; }
+    else if (IV.answer) { st.textContent = t('draftLabel'); st.className = 'chip warn'; }
+    else { st.textContent = t('askedLabel'); st.className = 'chip on'; }
+  }
+  $('interviewRow').classList.toggle('hidden', !IV.on);
+}
+
+async function ivApi(action, extra) {
+  const body = Object.assign({ action: action, role: IV.brief, lang: IV.lang }, extra || {});
+  const r = await fetch('/api/interview', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body)
+  });
+  if (!r.ok) {
+    let msg = 'HTTP ' + r.status;
+    try { const j = await r.json(); msg = j.message || j.error || msg; } catch (e) {}
+    throw new Error(msg);
+  }
+  return r.json();
+}
+
+function ivSpeak(text) {
+  try {
+    if (!('speechSynthesis' in window) || !text) return;
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = IV.lang === 'ar' ? 'ar-EG' : 'en-US';
+    u.rate = 0.98;
+    speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+function ivStopSpeak() { try { if ('speechSynthesis' in window) speechSynthesis.cancel(); } catch (e) {} }
+
+async function ivAskNext() {
+  if (IV.busy) return;
+  IV.busy = true;
+  IV.answer = '';
+  IV.mine = '';
+  const st = $('hudState');
+  if (st) { st.textContent = t('thinking'); st.className = 'chip on'; }
+  try {
+    const out = await ivApi('question', { asked: IV.asked });
+    IV.question = out.text;
+    IV.asked.push(out.text);
+    IV.model = out.model || '';
+    ivRender();
+    ivSpeak(IV.question);
+  } catch (e) {
+    IV.question = t('interviewOff') + ' (' + e.message + ')';
+    ivRender();
+  } finally {
+    IV.busy = false;
+  }
+}
+
+async function ivDraft() {
+  if (IV.busy || !IV.question) return;
+  if (IV.mine) { toast(t('mineHint'), 2400); return; }
+  IV.busy = true;
+  const st = $('hudState');
+  if (st) { st.textContent = t('thinking'); st.className = 'chip on'; }
+  try {
+    const out = await ivApi('answer', { question: IV.question });
+    IV.answer = out.text;
+    ivRender();
+  } catch (e) {
+    toast(t('interviewOff') + ' ' + e.message, 2600);
+    ivRender();
+  } finally {
+    IV.busy = false;
+  }
+}
+
+function ivStart() {
+  const brief = $('interviewBrief').value.trim();
+  if (!brief) { flashSaved('Paste the role or your notes first'); return; }
+  IV.on = true;
+  IV.brief = brief;
+  IV.lang = resolveDir(brief) === 'rtl' ? 'ar' : 'en';
+  IV.asked = [];
+  IV.question = '';
+  IV.answer = '';
+  IV.mine = '';
+  $('editorView').classList.add('hidden');
+  $('readerView').classList.remove('hidden');
+  readerActive = true;
+  applyMirror();
+  layoutReader();
+  tickHud();
+  updatePlayUI();
+  showControls(true);
+  ivAskNext();
+}
+
+function ivExit() {
+  IV.on = false;
+  ivStopSpeak();
+  const row = $('interviewRow');
+  if (row) row.classList.add('hidden');
+}
+
+
+/* show the interview panel only where the endpoint exists (Vercel, not GitHub Pages) */
+function probeInterview() {
+  const card = $('interviewCard');
+  if (!card) return;
+  fetch('/api/interview', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{}'
+  }).then(function (r) {
+    return r.text().then(function (txt) {
+      var body = {};
+      try { body = JSON.parse(txt); } catch (e) {}
+      var exists = r.status === 400 || r.status === 503 || r.status === 502 || (body && body.ok);
+      card.classList.toggle('hidden', !exists);
+      if (exists && body && body.error === 'no_key') {
+        const hint = $('interviewHint');
+        if (hint) hint.textContent = 'Interview mode is not configured yet: the server has no key.';
+      }
+    });
+  }).catch(function () { card.classList.add('hidden'); });
 }
 
 /* ================= init ================= */
@@ -1482,6 +1671,7 @@ function init() {
   wireReader();
   wireStage();
   updatePlayUI();
+  probeInterview();
   if (!SR) {
     const hint = $('savedHint');
     hint.textContent = 'Voice mode needs Chrome, Edge or Safari with speech recognition.';
