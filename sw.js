@@ -1,14 +1,19 @@
 /* Teleprompter service worker: cache-first app shell, versioned cache.
    Bump CACHE_VERSION on every deploy so a new build replaces the old copy. */
-const CACHE_VERSION = 'teleprompter-2026-12-17e';
+const CACHE_VERSION = 'teleprompter-2026-12-17f';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './tp-icon-192.png', './tp512.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_VERSION)
       .then((cache) => cache.addAll(SHELL))
-      .then(() => self.skipWaiting())
   );
+});
+
+/* The page asks for this when he taps "New version ready, tap to reload".
+   Nothing activates behind his back, so a deploy never swaps the page mid-interview. */
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
