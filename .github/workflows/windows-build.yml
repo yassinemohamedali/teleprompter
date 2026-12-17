@@ -21,6 +21,12 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Bundle the web app inside the package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force desktop/app | Out-Null
+          Copy-Item index.html,sw.js,manifest.webmanifest,tp-icon-192.png,tp512.png desktop/app/
+
       - name: Install
         working-directory: desktop
         run: npm install --no-audit --no-fund
@@ -39,9 +45,12 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release view v1.0.0 *> $null
+          $ver = (Get-Content desktop/package.json -Raw | ConvertFrom-Json).version
+          $tag = "v$ver"
+          Write-Host "Publishing $tag"
+          gh release view $tag *> $null
           if ($LASTEXITCODE -ne 0) {
-            gh release create v1.0.0 --title "Teleprompter 1.0.0 for Windows" --notes-file desktop/RELEASE-NOTES.md
+            gh release create $tag --title "Teleprompter $ver for Windows" --notes-file desktop/RELEASE-NOTES.md
           }
-          gh release upload v1.0.0 desktop/dist/Teleprompter-Setup-1.0.0.exe --clobber
-          gh release view v1.0.0 --json assets --jq '.assets[] | "\(.name) \(.size) bytes"'
+          gh release upload $tag "desktop/dist/Teleprompter-Setup-$ver.exe" --clobber
+          gh release view $tag --json tagName,assets --jq '"\(.tagName): " + ([.assets[] | "\(.name) \(.size) bytes"] | join(", "))'
