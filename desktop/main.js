@@ -3,37 +3,186 @@
 /*
   Teleprompter desktop overlay for Windows.
 
-  What this adds over the browser version:
-  - a frameless, always-on-top window that can be genuinely transparent
-  - setContentProtection(true): the window is excluded from screen capture
-    (WDA_EXCLUDEFROMCAPTURE on Windows 10 2004+), so it does not appear in a
-    screen share even when he shares the whole screen
-  - global shortcuts that fire while Zoom or Meet has focus
-  - system audio capture through Chromium loopback with no picker at all
+  The app is bundled: index.html, the service worker, the manifest and the icons
+  ship inside the package and load from app://local, so it opens and runs with no
+  connection at all. Only /api/interview touches the network, and when that fails
+  the page says so instead of going blank.
 
-  The UI itself is the live web app, so there is one copy of the code.
+  Window rules learned the hard way (1.0.1):
+  - it opens opaque by default: transparent + frameless + always-on-top on Windows
+    is what produced the black screen and the window that dropped out of sight
+  - show:false with a ready-to-show handler, then show + focus once
+  - always-on-top level 'floating', never 'screen-saver'
+  - see-through mode is opt-in with Ctrl+Shift+T, and it is remembered
 */
 
-const { app, BrowserWindow, globalShortcut, session, screen, desktopCapturer } = require('electron');
+const { app, BrowserWindow, globalShortcut, session, screen, desktopCapturer, protocol, net } = require('electron');
+const path = require('node:path');
+const fs = require('node:fs/promises');
 
-const APP_URL = process.env.TP_URL || 'https://teleprompter-theta-plum.vercel.app/';
+const LIVE = process.env.TP_URL || 'https://teleprompter-theta-plum.vercel.app';
+const BUNDLE = path.join(__dirname, 'app');
+const PREFS = path.join(app.getPath('userData'), 'prefs.json');
+
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, corsEnabled: true, stream: true } }
+]);
 
 let win = null;
+let transparentMode = false;
 
-/* The web app paints an opaque dark background. In the overlay window that
-   becomes real see-through, so the reader view sits on top of the call with
-   only the words and a shadow behind them. The editor keeps a translucent
-   panel so it stays readable while he sets it up. */
+const TYPES = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json; charset=utf-8',
+  '.webmanifest': 'application/manifest+json; charset=utf-8',
+  '.png': 'image/png',
+  '.txt': 'text/plain; charset=utf-8'
+};
+
+async function serveBundle(request) {
+  const url = new URL(request.url);
+  let rel = decodeURIComponent(url.pathname);
+  if (rel === '/' || rel === '') rel = '/index.html';
+  const file = path.join(BUNDLE, path.normalize(rel));
+  if (!file.startsWith(BUNDLE)) return new Response('Not found', { status: 404 });
+  try {
+    const body = await fs.readFile(file);
+    return new Response(body, { headers: { 'content-type': TYPES[path.extname(file)] || 'application/octet-stream' } });
+  } catch (e) {
+    return new Response('Not found', { status: 404 });
+  }
+}
+
+async function proxyInterview(request) {
+  const url = new URL(request.url);
+  try {
+    const init = { method: request.method, headers: request.headers };
+    if (request.method !== 'GET' && request.method !== 'HEAD' && request.body) {
+      init.body = request.body;
+      init.duplex = 'half';
+    }
+    return await net.fetch(LIVE + url.pathname + url.search, init);
+  } catch (e) {
+    return new Response(JSON.stringify({
+      error: 'offline',
+      message: 'No connection. The AI answer needs internet; the teleprompter itself works offline.'
+    }), { status: 503, headers: { 'content-type': 'application/json' } });
+  }
+}
+
 const OVERLAY_CSS = `
   html, body { background: transparent !important; }
-  #editorView { background: rgba(8,12,20,0.86) !important; }
+  #editorView { background: rgba(8,12,20,0.88) !important; }
   #readerView, #stage, #maskWrap, #mirrorBox, #textBody { background: transparent !important; }
   #textCol p, #textCol .w { text-shadow: 0 2px 12px rgba(0,0,0,0.95), 0 0 3px rgba(0,0,0,0.9); }
+`;
+
+const GLASS_CSS = `
+  html, body { background: #0b0d10 !important; }
+  #textCol p, #textCol .w { text-shadow: 0 2px 10px rgba(0,0,0,0.85); }
+`;
+
+const CHROME_CSS = `
   #hud { -webkit-app-region: drag; }
   #hud .chip { opacity: 0.9; }
   button, input, textarea, select, a, #controls { -webkit-app-region: no-drag; }
   ::-webkit-scrollbar { width: 8px; }
 `;
+
+async function loadPrefs() {
+  try {
+    const raw = JSON.parse(await fs.readFile(PREFS, 'utf8'));
+    transparentMode = !!raw.transparent;
+  } catch (e) {
+    transparentMode = false;
+  }
+}
+
+async function savePrefs() {
+  try { await fs.writeFile(PREFS, JSON.stringify({ transparent: transparentMode })); } catch (e) {}
+}
+
+function createWindow() {
+  const area = screen.getPrimaryDisplay().workAreaSize;
+
+  win = new BrowserWindow({
+    width: Math.min(1000, Math.round(area.width * 0.56)),
+    height: Math.min(600, Math.round(area.height * 0.52)),
+    x: Math.round(area.width * 0.03),
+    y: Math.round(area.height * 0.04),
+    show: false,
+    frame: false,
+    transparent: transparentMode,
+    backgroundColor: transparentMode ? '#00000000' : '#0b0d10',
+    hasShadow: false,
+    alwaysOnTop: true,
+    resizable: true,
+    minimizable: true,
+    maximizable: false,
+    fullscreenable: false,
+    skipTaskbar: false,
+    focusable: true,
+    title: 'Teleprompter',
+    webPreferences: {
+      contextIsolation: true,
+      nodeIntegration: false,
+      backgroundThrottling: false,
+      spellcheck: false
+    }
+  });
+
+  /* Show once, visibly, in the taskbar, and leave it where he puts it. */
+  win.once('ready-to-show', () => {
+    win.setAlwaysOnTop(true, 'floating');
+    win.show();
+    win.focus();
+    win.setAlwaysOnTop(true, 'floating');
+  });
+
+  win.on('minimize', (e) => { e.preventDefault(); win.restore(); win.show(); });
+
+  win.loadURL('app://local/index.html');
+
+  win.webContents.on('did-finish-load', () => {
+    win.webContents.insertCSS(CHROME_CSS).catch(() => {});
+    win.webContents.insertCSS(transparentMode ? OVERLAY_CSS : GLASS_CSS).catch(() => {});
+    if (process.env.TP_SHOT) runSelfCheck();
+  });
+
+  win.on('closed', () => { win = null; });
+}
+
+/* Used only for the offline proof run: capture the window and write the facts
+   the screenshot alone cannot show. */
+async function runSelfCheck() {
+  if (process.env.TP_SHOT_JS) {
+    try { await win.webContents.executeJavaScript(String(process.env.TP_SHOT_JS)); } catch (e) {}
+  }
+  const delay = Number(process.env.TP_SHOT_DELAY || 3000);
+  await new Promise((r) => setTimeout(r, delay));
+  const out = String(process.env.TP_SHOT);
+  try {
+    const facts = await win.webContents.executeJavaScript(`(async () => {
+      const api = await fetch('/api/interview', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' })
+        .then((r) => r.status + ' ' + r.statusText).catch((e) => 'ERR ' + e.message);
+      return JSON.stringify({
+        title: document.title,
+        url: location.href,
+        micButtons: document.querySelectorAll('[data-mic]').length,
+        build: (document.getElementById('buildStamp') || {}).textContent || '',
+        words: document.querySelectorAll('#textCol .w').length,
+        online: navigator.onLine,
+        api
+      });
+    })()`);
+    await fs.writeFile(out + '.json', facts);
+    const img = await win.webContents.capturePage();
+    await fs.writeFile(out, img.toPNG());
+  } catch (e) {
+    try { await fs.writeFile(out + '.err', String(e && e.stack || e)); } catch (e2) {}
+  }
+}
 
 function sendShortcut(keyCode) {
   if (!win || win.isDestroyed()) return;
@@ -45,50 +194,27 @@ function sendShortcut(keyCode) {
   win.webContents.sendInputEvent({ type: 'keyUp', keyCode, modifiers });
 }
 
-function createWindow() {
-  const display = screen.getPrimaryDisplay();
-  const area = display.workAreaSize;
-
-  win = new BrowserWindow({
-    width: Math.min(1000, Math.round(area.width * 0.56)),
-    height: Math.min(600, Math.round(area.height * 0.52)),
-    x: Math.round(area.width * 0.03),
-    y: Math.round(area.height * 0.04),
-    frame: false,
-    transparent: true,
-    backgroundColor: '#00000000',
-    hasShadow: false,
-    alwaysOnTop: true,
-    resizable: true,
-    fullscreenable: false,
-    title: 'Teleprompter',
-    icon: require('path').join(__dirname, 'assets', 'icon.png'),
-    webPreferences: {
-      contextIsolation: true,
-      nodeIntegration: false,
-      backgroundThrottling: false,
-      spellcheck: false
-    }
-  });
-
-  win.setAlwaysOnTop(true, 'screen-saver');
-  win.setContentProtection(true);
-  win.loadURL(APP_URL);
-
-  win.webContents.on('did-finish-load', () => {
-    win.webContents.insertCSS(OVERLAY_CSS).catch(() => {});
-  });
-
-  win.on('closed', () => { win = null; });
+async function toggleTransparent() {
+  transparentMode = !transparentMode;
+  await savePrefs();
+  const old = win;
+  win = null;
+  if (old && !old.isDestroyed()) old.destroy();
+  createWindow();
 }
 
 app.setAppUserModelId('com.teleprompter.overlay');
 
-app.whenReady().then(() => {
-  /* Call audio with no picker: Chromium loopback on Windows. The web app asks
-     for getDisplayMedia({audio:true}); this answers it with the system audio
-     track plus the primary screen as the video source (the page stops the
-     video track immediately and only keeps the audio). */
+app.whenReady().then(async () => {
+  await loadPrefs();
+
+  protocol.handle('app', (request) => {
+    const url = new URL(request.url);
+    if (url.pathname.startsWith('/api/')) return proxyInterview(request);
+    return serveBundle(request);
+  });
+
+  /* Call audio with no picker: Chromium loopback on Windows. */
   try {
     session.defaultSession.setDisplayMediaRequestHandler(async (request, callback) => {
       try {
@@ -110,17 +236,17 @@ app.whenReady().then(() => {
     try { globalShortcut.register(accelerator, fn); } catch (e) {}
   };
 
-  /* These fire while Zoom has focus, because they are registered with the OS. */
-  bind('CommandOrControl+Shift+L', () => sendShortcut('L')); // listen on / off
-  bind('CommandOrControl+Shift+N', () => sendShortcut('N')); // next question
+  bind('CommandOrControl+Shift+L', () => sendShortcut('L'));
+  bind('CommandOrControl+Shift+N', () => sendShortcut('N'));
   bind('CommandOrControl+Shift+H', () => {
     if (!win || win.isDestroyed()) return;
-    if (win.isVisible()) win.hide(); else win.show();
+    if (win.isVisible()) win.hide(); else { win.show(); win.focus(); }
   });
   bind('CommandOrControl+Shift+X', () => {
-    if (win && !win.isDestroyed()) win.hide(); // panic: gone from the screen
+    if (win && !win.isDestroyed()) win.hide();
   });
-  bind('CommandOrControl+Shift+Q', () => app.quit()); // no title bar, so this is the clean way out
+  bind('CommandOrControl+Shift+T', () => { toggleTransparent(); });
+  bind('CommandOrControl+Shift+Q', () => app.quit());
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();
