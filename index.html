@@ -217,6 +217,21 @@ body[dir=rtl] #textBody{letter-spacing:0}
 .shortcut{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #1b212b;font-size:13.5px}
 .shortcut:last-child{border-bottom:0}
 .shortcut span:first-child{color:#b9c4d4}
+
+  /* microphone control + update bar */
+  .micRow { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-top:10px; }
+  .micRow .micBtn { display:inline-flex; align-items:center; gap:8px; }
+  .micBtn.on { background:#16a34a; border-color:#16a34a; color:#fff; }
+  .micState { font-size:13px; color:#9fb0c8; }
+  .micState[data-mic-state] { min-height:1em; }
+  .ctlrow.microw { justify-content:center; gap:12px; }
+  .cbtn.micBtn { background:rgba(76,141,255,.18); border:1px solid rgba(76,141,255,.5); color:#eaf1ff; padding:0 16px; min-width:190px; }
+  .cbtn.micBtn.on { background:#16a34a; border-color:#16a34a; color:#fff; }
+  #updateBar { position:fixed; left:50%; transform:translateX(-50%); bottom:18px; z-index:9999;
+    background:#2563eb; color:#fff; padding:11px 18px; border-radius:999px; font-size:14px; font-weight:600;
+    box-shadow:0 8px 26px rgba(0,0,0,.45); cursor:pointer; }
+  #updateBar.hidden { display:none; }
+  #buildStamp { font-size:12px; color:#7f8ea6; margin-top:10px; }
 </style>
 </head>
 <body dir="ltr">
@@ -249,6 +264,10 @@ body[dir=rtl] #textBody{letter-spacing:0}
               <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5z"/></svg>
               <span data-i18n="start">Start teleprompter</span>
             </button>
+          </div>
+          <div class="micRow">
+            <button class="btn primary micBtn" data-mic><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"/><path d="M5 11v1a7 7 0 0 0 14 0v-1"/><path d="M12 19v2"/></svg><span data-mic-label data-i18n="micBtn">Let it hear you</span></button>
+            <span class="micState" data-mic-state>Microphone off</span>
           </div>
           <div class="btnRow">
             <button class="btn primary" id="saveBtn" data-i18n="save">Save script</button>
@@ -286,6 +305,7 @@ body[dir=rtl] #textBody{letter-spacing:0}
         <div class="card" style="margin-top:12px">
           <h2 data-i18n="tips">Good to know</h2>
           <div class="hint" data-i18n="tipsBody">Tap the screen to pause. Start a line with # for a cue point. Voice mode follows your speech in English or Arabic and stops when you stop. Mirror mode flips the text so it reads correctly through beam-splitter glass.</div>
+          <div id="buildStamp"></div>
         </div>
       </div>
     </div>
@@ -305,12 +325,17 @@ body[dir=rtl] #textBody{letter-spacing:0}
       <div class="chip" id="hudState">Ready</div>
       <div class="chip" id="hudSpeed">60 px/s</div>
       <div class="chip hidden" id="hudVoice">Mic</div>
+      <div class="chip" id="hudMic" data-mic-state>Microphone off</div>
       <div class="chip hidden" id="hudCap">Call audio</div>
       <div class="grow" style="flex:1"></div>
       <div class="chip" id="hudTime">0:00</div>
     </div>
     <div id="progressWrap"><div id="progress"></div></div>
     <div id="controls">
+      <div class="ctlrow microw">
+        <button class="cbtn micBtn" id="btnMic" data-mic><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V7a3 3 0 0 1 3-3z"/><path d="M5 11v1a7 7 0 0 0 14 0v-1"/><path d="M12 19v2"/></svg><span data-mic-label data-i18n="micBtn">Let it hear you</span></button>
+        <span class="micState" data-mic-state>Microphone off</span>
+      </div>
       <div class="ctlrow">
         <button class="cbtn" id="btnBack" title="Back"><svg viewBox="0 0 24 24"><path d="M11 17l-5-5 5-5"/><path d="M18 17l-5-5 5-5"/></svg><span data-i18n="back">Back</span></button>
         <button class="cbtn" id="btnSlower" title="Slower"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg><span data-i18n="slower">Slower</span></button>
@@ -391,6 +416,8 @@ body[dir=rtl] #textBody{letter-spacing:0}
     <div id="libList"></div>
   </div>
 </div>
+
+<div id="updateBar" class="hidden" role="button" tabindex="0">New version ready, tap to reload</div>
 
 <script>
 (function(){
@@ -488,7 +515,13 @@ const STR = {
     keyNote: 'Your own key, saved on this device only. It goes to the server only to ask Cerebras, and is not stored there.',
     keySaved: 'Key saved on this device', keyMissing: 'No key yet', keyBad: 'Cerebras rejected that key. Check it and paste it again.',
     keyNeeded: 'Add your Cerebras key first',
-    keyTurnOn: 'Add your Cerebras key above and interview mode switches on'
+    keyTurnOn: 'Add your Cerebras key above and interview mode switches on',
+    micBtn: 'Let it hear you', micStop: 'Stop listening',
+    micOff: 'Microphone off', micAsk: 'Asking for the microphone', micOn: 'Listening',
+    micBlocked: 'Microphone blocked, tap to allow',
+    micNone: 'This browser cannot hear you. Use auto speed.',
+    micHelp: 'The microphone is blocked for this site. Open the padlock in the address bar, allow the microphone, then tap again.',
+    updateReady: 'New version ready, tap to reload', build: 'Build'
   },
   ar: {
     brand: 'التلقين', words: 'كلمة', start: 'ابدأ العرض', save: 'احفظ النص',
@@ -534,7 +567,13 @@ const STR = {
     keyNote: 'مفتاحك أنت، يُحفظ على هذا الجهاز فقط. يذهب إلى الخادم لطلب السؤال من Cerebras فقط، ولا يُحفظ هناك.',
     keySaved: 'المفتاح محفوظ على هذا الجهاز', keyMissing: 'لا يوجد مفتاح بعد', keyBad: 'رفض Cerebras هذا المفتاح. تأكد منه والصقه مرة أخرى.',
     keyNeeded: 'أضف مفتاح Cerebras أولًا',
-    keyTurnOn: 'أضف مفتاح Cerebras أعلاه ليعمل وضع المقابلة'
+    keyTurnOn: 'أضف مفتاح Cerebras أعلاه ليعمل وضع المقابلة',
+    micBtn: 'دعه يسمعك', micStop: 'أوقف الاستماع',
+    micOff: 'الميكروفون مغلق', micAsk: 'يطلب إذن الميكروفون', micOn: 'يسمعك الآن',
+    micBlocked: 'الميكروفون محظور، اضغط للسماح',
+    micNone: 'هذا المتصفح لا يستطيع سماعك. استخدم السرعة التلقائية.',
+    micHelp: 'الميكروفون محظور لهذا الموقع. افتح القفل في شريط العنوان، اسمح بالميكروفون، ثم اضغط مرة أخرى.',
+    updateReady: 'نسخة جديدة جاهزة، اضغط لإعادة التحميل', build: 'النسخة'
   }
 };
 const t = (k) => (STR[S.uiLang] && STR[S.uiLang][k]) || STR.en[k] || k;
@@ -569,6 +608,7 @@ function applyI18n() {
   const b = $('brandText'); if (b) b.textContent = t('brand');
   const pl = $('playLabel');
   if (pl) pl.textContent = playing ? t('pause') : t('play');
+  if (document.querySelector('[data-mic]')) renderMic();
 }
 
 /* ================= controls ================= */
@@ -1525,7 +1565,7 @@ function startVoice() {
   rec.maxAlternatives = 1;
   const dir = $('textCol').getAttribute('dir') || 'ltr';
   rec.lang = dir === 'rtl' ? 'ar-EG' : 'en-US';
-  rec.onstart = () => { voice.active = true; updateVoiceChip(); };
+  rec.onstart = () => { voice.active = true; mic.state = 'on'; renderMic(); updateVoiceChip(); };
   rec.onresult = (ev) => {
     let text = '';
     for (let i = 0; i < ev.results.length; i++) {
@@ -1540,7 +1580,9 @@ function startVoice() {
     if (err === 'not-allowed' || err === 'service-not-allowed') {
       voice.error = 'blocked';
       voice.active = false;
+      mic.state = 'blocked';
       stopVoice();
+      renderMic();
       toast('Microphone is blocked. Allow it in the browser, or switch to auto speed.', 2600);
       return;
     }
@@ -1565,10 +1607,12 @@ function stopVoice() {
   const rec = voice.rec;
   voice.rec = null;
   voice.active = false;
+  if (mic.state === 'on') mic.state = 'off';
   if (rec) {
     rec.onresult = null; rec.onerror = null; rec.onend = null;
     try { rec.abort(); } catch (e) {}
   }
+  renderMic();
   updateVoiceChip();
 }
 
@@ -1741,7 +1785,7 @@ function nudgeSpeed(dir) {
 
 function setMode(m) {
   S.mode = m; saveSettings(); applySettings();
-  if (m === 'voice') { if (playing) startVoice(); }
+  if (m === 'voice') { if (mic.state !== 'on') askMic(); else if (playing) startVoice(); }
   else stopVoice();
   updateHud();
   flashToast(t('mode.' + m));
@@ -2128,6 +2172,7 @@ function init() {
     if (hint) hint.textContent = t('phoneNote');
   }
   updateKeyStatus();
+  wireMic();
   if (!SR) {
     const hint = $('savedHint');
     hint.textContent = 'Voice mode needs Chrome, Edge or Safari with speech recognition.';
@@ -2147,8 +2192,86 @@ updateNet();
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', function () {
-    navigator.serviceWorker.register('sw.js').catch(function () {});
+    navigator.serviceWorker.register('sw.js').then(function (reg) {
+      if (reg.waiting && navigator.serviceWorker.controller) showUpdateBar(reg.waiting);
+      reg.addEventListener('updatefound', function () {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', function () {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdateBar(nw);
+        });
+      });
+      setTimeout(function () { try { reg.update(); } catch (e) {} }, 2500);
+    }).catch(function () {});
+    let done = false;
+    navigator.serviceWorker.addEventListener('controllerchange', function () {
+      if (done || !updatePending) return;
+      done = true;
+      location.reload();
+    });
   });
+}
+
+
+/* ================= microphone, build stamp, update prompt ================= */
+const BUILD = '2026-12-17f';
+const mic = { state: 'off' };
+
+function micText() {
+  const map = { off: 'micOff', asking: 'micAsk', on: 'micOn', blocked: 'micBlocked', none: 'micNone' };
+  return t(map[mic.state] || 'micOff');
+}
+
+function renderMic() {
+  const txt = micText();
+  document.querySelectorAll('[data-mic-state]').forEach((n) => { n.textContent = txt; });
+  const hud = $('hudMic');
+  if (hud) hud.className = 'chip' + (mic.state === 'on' ? ' on live' : mic.state === 'blocked' ? ' warn' : '');
+  document.querySelectorAll('[data-mic-label]').forEach((n) => { n.textContent = mic.state === 'on' ? t('micStop') : t('micBtn'); });
+  document.querySelectorAll('[data-mic]').forEach((n) => { n.classList.toggle('on', mic.state === 'on'); });
+  const st = $('buildStamp');
+  if (st) st.textContent = t('build') + ' ' + BUILD;
+}
+
+/* The only place the microphone is ever requested. Never on load: only from a tap. */
+async function askMic() {
+  if (mic.state === 'on') { stopVoice(); mic.state = 'off'; renderMic(); updateVoiceChip(); return; }
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { mic.state = 'none'; renderMic(); return; }
+  mic.state = 'asking';
+  renderMic();
+  try {
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    if (stream) stream.getTracks().forEach((tr) => { try { tr.stop(); } catch (e) {} });
+    mic.state = 'on';
+    if (S.mode !== 'voice') { S.mode = 'voice'; saveSettings(); applySettings(); }
+    if (playing) startVoice();
+    renderMic();
+    updateHud();
+  } catch (e) {
+    const name = (e && e.name) || '';
+    const denied = name === 'NotAllowedError' || name === 'SecurityError' || name === 'PermissionDeniedError';
+    mic.state = denied ? 'blocked' : 'off';
+    renderMic();
+    if (denied) toast(t('micHelp'), 5200);
+  }
+}
+
+function wireMic() {
+  document.querySelectorAll('[data-mic]').forEach((b) => { on(b, 'click', askMic); });
+  renderMic();
+}
+
+/* new build waiting: tell him instead of silently serving the old page */
+let updatePending = false;
+function showUpdateBar(worker) {
+  const bar = $('updateBar');
+  if (!bar) return;
+  updatePending = true;
+  bar.classList.remove('hidden');
+  bar.textContent = t('updateReady');
+  bar.onclick = function () {
+    try { worker.postMessage({ type: 'SKIP_WAITING' }); } catch (e) { location.reload(); }
+  };
 }
 
 window.tpFeed = function (text) { handleSpeechText(text); return activeWord; };
